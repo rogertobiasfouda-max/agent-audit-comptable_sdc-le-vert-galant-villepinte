@@ -3,10 +3,13 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Agent Audit Comptable — Cartographie N8N</title>
+<title>Agent Audit Comptable IA — SDC Le Vert Galant Villepinte</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #fafaf7;
+    --bg: #f8f9fb;
     --canvas: #f4f4ef;
     --canvas-dot: #d4d4d0;
     --ink: #0f172a;
@@ -15,771 +18,366 @@
     --line: #b8b8b3;
     --line-strong: #71717a;
     --card: #ffffff;
-    --border: #d4d4d4;
-    --shadow: 0 1px 2px rgba(0,0,0,0.06), 0 2px 8px rgba(0,0,0,0.04);
-    --shadow-hover: 0 2px 4px rgba(0,0,0,0.08), 0 8px 24px rgba(0,0,0,0.08);
+    --border: #e2e8f0;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.04);
+    --shadow-hover: 0 4px 6px rgba(0,0,0,0.07), 0 12px 30px rgba(0,0,0,0.10);
+    --shadow-lg: 0 10px 40px rgba(0,0,0,0.10);
     --n8n: #ff6d5a;
+    --n8n-dark: #e55240;
+    --blue: #1d4ed8;
+    --green: #16a34a;
+    --red: #ef4444;
+    --purple: #7c3aed;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
   html, body { background: var(--bg); color: var(--ink); }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-    padding: 24px 28px 60px;
-    font-size: 13px;
-    line-height: 1.45;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 14px; line-height: 1.5;
   }
 
-  /* ── HEADER ────────────────────────── */
-  .topbar {
+  /* ── STICKY NAV ──────────────────────────────────────── */
+  .sticky-nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(255,255,255,0.88);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
     display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 20px;
-    gap: 24px;
-    flex-wrap: wrap;
+    height: 58px; gap: 24px;
   }
-  .brand { display: flex; align-items: center; gap: 12px; }
-  .brand-logo {
-    width: 36px; height: 36px;
-    background: var(--n8n);
-    border-radius: 8px;
-    display: flex; align-items: center; justify-content: center;
-    color: white; font-weight: 800; font-size: 16px;
-    letter-spacing: -0.5px;
-  }
-  .brand h1 { font-size: 18px; font-weight: 700; color: var(--ink); }
-  .brand .sub { font-size: 12px; color: var(--ink-soft); margin-top: 2px; }
+  .nav-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .nav-logo { width: 34px; height: 34px; background: var(--n8n); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 800; font-size: 13px; }
+  .nav-brand-text { font-size: 14px; font-weight: 700; color: var(--ink); }
+  .nav-links { display: flex; align-items: center; gap: 2px; }
+  .nav-links a { font-size: 13px; font-weight: 500; color: var(--ink-soft); text-decoration: none; padding: 6px 12px; border-radius: 8px; transition: background .15s, color .15s; }
+  .nav-links a:hover { background: #f1f5f9; color: var(--ink); }
+  .nav-cta { background: var(--ink) !important; color: white !important; padding: 8px 18px !important; border-radius: 8px !important; font-weight: 700 !important; transition: background .15s !important; }
+  .nav-cta:hover { background: var(--n8n) !important; }
 
+  /* ── LAYOUT ──────────────────────────────────────────── */
+  .page { padding: 44px 32px 100px; max-width: 1320px; margin: 0 auto; }
+  .section { margin-bottom: 80px; }
+
+  /* ── FADE IN ─────────────────────────────────────────── */
+  .fade-in { opacity: 0; transform: translateY(24px); transition: opacity .65s ease, transform .65s ease; }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── SECTION HEADER ──────────────────────────────────── */
+  .section-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; color: var(--n8n); margin-bottom: 10px; }
+  .section-title { font-size: 30px; font-weight: 800; color: var(--ink); line-height: 1.18; letter-spacing: -0.6px; margin-bottom: 14px; }
+  .section-sub { font-size: 15px; color: var(--ink-soft); max-width: 620px; line-height: 1.65; margin-bottom: 40px; }
+
+  /* ── TOPBAR / CHIPS ──────────────────────────────────── */
+  .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 32px; gap: 20px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-logo { width: 40px; height: 40px; background: var(--n8n); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 800; font-size: 15px; }
+  .brand h1 { font-size: 18px; font-weight: 800; color: var(--ink); }
+  .brand .sub { font-size: 12px; color: var(--ink-soft); margin-top: 2px; }
   .meta-chips { display: flex; gap: 8px; flex-wrap: wrap; }
-  .chip {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 5px 12px;
-    font-size: 11px;
-    color: var(--ink-soft);
-    font-weight: 500;
-  }
+  .chip { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 5px 13px; font-size: 11.5px; color: var(--ink-soft); font-weight: 500; }
   .chip strong { color: var(--ink); font-weight: 700; }
 
-  /* ── WORKFLOW PANEL ────────────────── */
-  .wf-panel {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    overflow: hidden;
-    margin-bottom: 24px;
-    box-shadow: var(--shadow);
-  }
-  .wf-bar {
-    display: flex; align-items: center; gap: 12px;
-    padding: 12px 18px;
-    border-bottom: 1px solid var(--border);
-    background: #fcfcfa;
-  }
-  .wf-tag {
-    background: var(--n8n);
-    color: white;
-    font-weight: 800;
-    font-size: 11px;
-    padding: 3px 9px;
-    border-radius: 5px;
-    letter-spacing: 0.5px;
-  }
-  .wf-bar h2 { font-size: 14px; font-weight: 700; color: var(--ink); }
-  .wf-bar .wf-sub { font-size: 11px; color: var(--ink-soft); margin-left: 4px; }
-  .wf-bar .wf-spacer { flex: 1; }
-  .wf-bar .wf-stat {
-    font-size: 11px; color: var(--muted);
-    display: inline-flex; align-items: center; gap: 6px;
-  }
-  .wf-bar .wf-stat::before {
-    content: ''; width: 6px; height: 6px;
-    border-radius: 50%; background: #22c55e;
-  }
-  .wf-hint {
-    font-size: 11px; color: var(--muted);
-    padding: 6px 18px 0;
-  }
-  .wf-hint kbd {
-    background: #e5e5e0;
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    padding: 1px 6px;
-    font-size: 10px;
-    font-family: ui-monospace, monospace;
-    color: var(--ink-soft);
-  }
-
-  .canvas-wrap {
-    position: relative;
-    overflow: auto;
-    background:
-      radial-gradient(circle, var(--canvas-dot) 1px, transparent 1.2px);
-    background-size: 18px 18px;
-    background-color: var(--canvas);
-    cursor: grab;
-  }
-  .canvas-wrap.grabbing { cursor: grabbing; }
-  .canvas {
-    position: relative;
-  }
-  .canvas svg.edges {
-    position: absolute; top: 0; left: 0;
-    pointer-events: none;
-    overflow: visible;
-  }
-  .edge {
-    fill: none;
-    stroke: var(--line-strong);
-    stroke-width: 1.6;
-  }
-  .edge.dashed {
-    stroke-dasharray: 5 4;
-    stroke: #c2410c;
-    stroke-width: 1.4;
-    opacity: 0.7;
-  }
-  .edge-arrow { fill: var(--line-strong); }
-  .edge-arrow-err { fill: #c2410c; }
-
-  /* ── NODE ───────────────────────────── */
-  .node {
-    position: absolute;
-    width: 220px;
-    background: var(--card);
-    border: 1px solid #d4d4d4;
-    border-radius: 8px;
-    box-shadow: var(--shadow);
-    display: flex;
-    align-items: stretch;
-    overflow: hidden;
-    transition: box-shadow .15s, transform .15s, border-color .15s;
-    cursor: default;
-  }
-  .node:hover {
-    box-shadow: var(--shadow-hover);
-    border-color: var(--n8n);
-    transform: translateY(-1px);
-    z-index: 5;
-  }
-  .node .icon {
-    width: 46px;
-    flex-shrink: 0;
-    display: flex; align-items: center; justify-content: center;
-    color: white;
-    font-weight: 800;
-    font-size: 14px;
-    border-right: 1px solid rgba(0,0,0,0.06);
-  }
-  .node .body {
-    padding: 8px 10px 9px;
-    flex: 1;
-    min-width: 0;
-  }
-  .node .label {
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--ink);
-    line-height: 1.25;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .node .desc {
-    font-size: 10.5px;
-    color: var(--ink-soft);
-    margin-top: 2px;
-    line-height: 1.3;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .node::before, .node::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    width: 10px; height: 10px;
-    border-radius: 50%;
-    background: var(--card);
-    border: 1.5px solid var(--line-strong);
-    transform: translateY(-50%);
-    z-index: 2;
-  }
-  .node::before { left: -6px; }
-  .node::after  { right: -6px; }
-  .node.no-in::before  { display: none; }
-  .node.no-out::after  { display: none; }
-
-  /* node app colors */
-  .icon-schedule { background: #14b8a6; }
-  .icon-webhook  { background: #0ea5e9; }
-  .icon-switch   { background: #0f172a; }
-  .icon-if       { background: #ec4899; }
-  .icon-set      { background: #475569; }
-  .icon-code     { background: #f97316; }
-  .icon-loop     { background: #6366f1; }
-  .icon-merge    { background: #64748b; }
-  .icon-exec     { background: #1d4ed8; }
-  .icon-sp       { background: #0078d4; }
-  .icon-gmail    { background: #ea4335; }
-  .icon-http     { background: #8b5cf6; }
-  .icon-claude   { background: #d97757; }
-  .icon-airtable { background: #f59e0b; }
-  .icon-error    { background: #ef4444; }
-  .icon-trigger  { background: #b91c1c; }
-  .icon-output   { background: #16a34a; }
-  .icon-wait     { background: #0891b2; }
-
-  /* ── ZONE GROUPS ─────────────────────── */
-  .zone {
-    position: absolute;
-    border: 1.5px dashed transparent;
-    border-radius: 14px;
-    pointer-events: none;
-    z-index: 0;
-  }
-  .zone-label {
-    position: absolute;
-    top: 10px; left: 16px;
-    padding: 4px 10px;
-    font-size: 10.5px;
-    font-weight: 800;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    border-radius: 4px;
-    background: white;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
-  }
-  .zone-num {
-    display: inline-block;
-    width: 18px; height: 18px;
-    border-radius: 50%;
-    margin-right: 6px;
-    font-size: 10px;
-    line-height: 18px;
-    text-align: center;
-    color: white;
-    vertical-align: -3px;
-  }
-
-  /* sticky note */
-  .sticky {
-    position: absolute;
-    background: #fef9c3;
-    border: 1px solid #fde047;
-    border-radius: 4px;
-    padding: 7px 10px;
-    font-size: 10.5px;
-    color: #713f12;
-    box-shadow: var(--shadow);
-    max-width: 210px;
-    line-height: 1.4;
-    z-index: 4;
-  }
-  .sticky strong { color: #422006; }
-  .sticky.cyan { background: #cffafe; border-color: #67e8f9; color: #155e75; }
-  .sticky.cyan strong { color: #0e7490; }
-
-  /* ── LEGEND ──────────────────────────── */
-  .legend {
-    margin-top: 28px;
-    padding: 20px 24px;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    box-shadow: var(--shadow);
-  }
-  .legend h3 {
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: var(--ink-soft);
-    margin-bottom: 14px;
-    font-weight: 700;
-  }
-  .legend-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-    gap: 10px 18px;
-  }
-  .legend-item {
-    display: flex; align-items: center; gap: 8px;
-    font-size: 12px;
-    color: var(--ink-soft);
-  }
-  .legend-swatch {
-    width: 22px; height: 22px;
-    border-radius: 5px;
-    display: flex; align-items: center; justify-content: center;
-    color: white; font-weight: 800;
-    font-size: 11px;
-    flex-shrink: 0;
-  }
-
-  .footnote {
-    margin-top: 22px;
-    text-align: center;
-    font-size: 11px;
-    color: var(--muted);
-  }
-  .footnote strong { color: var(--ink-soft); }
-
-  /* ── HERO / RÉSUMÉ EXÉCUTIF ─────────── */
+  /* ── HERO ────────────────────────────────────────────── */
   .hero {
-    background: linear-gradient(180deg, #ffffff 0%, #fafaf7 100%);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 36px 40px 32px;
-    margin-bottom: 28px;
-    box-shadow: var(--shadow);
-    position: relative;
-    overflow: hidden;
+    background: linear-gradient(160deg, #ffffff 0%, #fdfcfb 60%, #fff5f3 100%);
+    border: 1px solid var(--border); border-radius: 20px;
+    padding: 48px 48px 40px; margin-bottom: 32px;
+    box-shadow: var(--shadow-lg); position: relative; overflow: hidden;
   }
-  .hero::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 4px;
-    background: linear-gradient(90deg, #ef4444 0%, #f59e0b 25%, #d97757 50%, #1d4ed8 75%, #16a34a 100%);
-  }
-  .hero-eyebrow {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: var(--n8n);
-    margin-bottom: 10px;
-  }
-  .hero h2 {
-    font-size: 32px;
-    font-weight: 800;
-    line-height: 1.15;
-    color: var(--ink);
-    letter-spacing: -0.5px;
-    max-width: 920px;
-    margin-bottom: 14px;
-  }
+  .hero::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, #ef4444 0%, #f59e0b 25%, #ff6d5a 50%, #1d4ed8 75%, #16a34a 100%); }
+  .hero::after { content: ''; position: absolute; top: -80px; right: -80px; width: 320px; height: 320px; background: radial-gradient(circle, rgba(255,109,90,0.07) 0%, transparent 70%); pointer-events: none; }
+  .hero-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; color: var(--n8n); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .hero-eyebrow::before { content: ''; width: 24px; height: 2px; background: var(--n8n); border-radius: 2px; }
+  .hero h2 { font-size: 40px; font-weight: 900; line-height: 1.12; color: var(--ink); letter-spacing: -1px; max-width: 860px; margin-bottom: 18px; }
   .hero h2 .accent { color: var(--n8n); }
-  .hero-lede {
-    font-size: 15px;
-    color: var(--ink-soft);
-    max-width: 780px;
-    line-height: 1.55;
-    margin-bottom: 32px;
-  }
+  .hero-lede { font-size: 16px; color: var(--ink-soft); max-width: 740px; line-height: 1.65; margin-bottom: 40px; }
 
-  /* 3-pillar grid */
-  .pillars {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 18px;
-    margin-bottom: 36px;
-  }
-  .pillar {
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 22px 22px 20px;
-    position: relative;
-    overflow: hidden;
-  }
-  .pillar::before {
-    content: '';
-    position: absolute;
-    left: 0; top: 0; bottom: 0;
-    width: 4px;
-  }
+  /* pillars */
+  .pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 40px; }
+  .pillar { background: white; border: 1px solid var(--border); border-radius: 14px; padding: 24px 24px 22px; position: relative; overflow: hidden; transition: transform .2s, box-shadow .2s; }
+  .pillar:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+  .pillar::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
   .pillar.problem::before  { background: #ef4444; }
   .pillar.solution::before { background: #1d4ed8; }
   .pillar.gains::before    { background: #16a34a; }
-  .pillar-label {
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    margin-bottom: 10px;
-    display: flex; align-items: center; gap: 6px;
-  }
+  .pillar-label { font-size: 10.5px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
   .pillar.problem  .pillar-label { color: #ef4444; }
   .pillar.solution .pillar-label { color: #1d4ed8; }
   .pillar.gains    .pillar-label { color: #16a34a; }
-  .pillar h3 {
-    font-size: 16px;
-    font-weight: 700;
-    line-height: 1.3;
-    color: var(--ink);
-    margin-bottom: 12px;
-  }
-  .pillar ul {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .pillar ul li {
-    font-size: 12.5px;
-    color: var(--ink-soft);
-    line-height: 1.45;
-    padding-left: 16px;
-    position: relative;
-  }
-  .pillar ul li::before {
-    content: '';
-    position: absolute;
-    left: 0; top: 7px;
-    width: 6px; height: 6px;
-    border-radius: 50%;
-  }
+  .pillar h3 { font-size: 15px; font-weight: 700; line-height: 1.35; color: var(--ink); margin-bottom: 14px; }
+  .pillar ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .pillar ul li { font-size: 13px; color: var(--ink-soft); line-height: 1.5; padding-left: 16px; position: relative; }
+  .pillar ul li::before { content: ''; position: absolute; left: 0; top: 7px; width: 6px; height: 6px; border-radius: 50%; }
   .pillar.problem  ul li::before { background: #ef4444; }
   .pillar.solution ul li::before { background: #1d4ed8; }
   .pillar.gains    ul li::before { background: #16a34a; }
 
-  /* simplified 5-step pipeline */
-  .pipeline-mini {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 0;
-    align-items: center;
-    margin-bottom: 32px;
-    position: relative;
-  }
-  .pm-step {
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 18px 14px;
-    text-align: center;
-    position: relative;
-    z-index: 2;
-    transition: transform .2s, box-shadow .2s;
-  }
-  .pm-step:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-hover);
-  }
-  .pm-step:not(:last-child) {
-    margin-right: 18px;
-  }
-  .pm-step:not(:last-child)::after {
-    content: '→';
-    position: absolute;
-    right: -16px; top: 50%;
-    transform: translateY(-50%);
-    color: var(--muted);
-    font-size: 18px;
-    font-weight: 600;
-    z-index: 3;
-  }
-  .pm-num {
-    width: 28px; height: 28px;
-    border-radius: 50%;
-    color: white;
-    font-weight: 800;
-    font-size: 13px;
-    display: inline-flex; align-items: center; justify-content: center;
-    margin-bottom: 10px;
-  }
+  /* pipeline mini */
+  .pipeline-mini { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; align-items: center; margin-bottom: 40px; }
+  .pm-step { background: white; border: 1px solid var(--border); border-radius: 14px; padding: 20px 14px; text-align: center; position: relative; z-index: 2; transition: transform .2s, box-shadow .2s; }
+  .pm-step:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+  .pm-step:not(:last-child) { margin-right: 20px; }
+  .pm-step:not(:last-child)::after { content: '→'; position: absolute; right: -17px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 18px; font-weight: 600; z-index: 3; }
+  .pm-num { width: 30px; height: 30px; border-radius: 50%; color: white; font-weight: 800; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 10px; }
   .pm-step:nth-child(1) .pm-num { background: #ef4444; }
   .pm-step:nth-child(2) .pm-num { background: #1d4ed8; }
   .pm-step:nth-child(3) .pm-num { background: #d97757; }
   .pm-step:nth-child(4) .pm-num { background: #7c3aed; }
   .pm-step:nth-child(5) .pm-num { background: #16a34a; }
-  .pm-title {
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--ink);
-    margin-bottom: 4px;
-  }
-  .pm-sub {
-    font-size: 11px;
-    color: var(--ink-soft);
-    line-height: 1.4;
-  }
+  .pm-title { font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+  .pm-sub { font-size: 11.5px; color: var(--ink-soft); line-height: 1.4; }
 
-  /* KPI cards */
-  .kpis {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 14px;
-    margin-bottom: 28px;
-  }
-  .kpi {
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 18px 20px;
-    position: relative;
-  }
-  .kpi-label {
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 8px;
-  }
-  .kpi-value {
-    font-size: 30px;
-    font-weight: 800;
-    color: var(--ink);
-    line-height: 1;
-    letter-spacing: -1px;
-  }
-  .kpi-value .unit {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--ink-soft);
-    margin-left: 2px;
-  }
-  .kpi-delta {
-    font-size: 11px;
-    font-weight: 700;
-    margin-top: 8px;
-    display: inline-flex; align-items: center; gap: 4px;
-  }
-  .kpi-delta.up   { color: #16a34a; }
+  /* KPIs */
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }
+  .kpi { background: white; border: 1px solid var(--border); border-radius: 14px; padding: 22px; transition: transform .2s, box-shadow .2s; }
+  .kpi:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+  .kpi-label { font-size: 10.5px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .kpi-value { font-size: 34px; font-weight: 900; color: var(--ink); line-height: 1; letter-spacing: -1.5px; }
+  .kpi-value .unit { font-size: 15px; font-weight: 600; color: var(--ink-soft); margin-left: 2px; }
+  .kpi-delta { font-size: 11.5px; font-weight: 700; margin-top: 10px; display: inline-flex; align-items: center; gap: 4px; }
+  .kpi-delta.up { color: #16a34a; }
   .kpi-delta.down { color: #ef4444; }
-  .kpi-foot {
-    font-size: 11px;
-    color: var(--ink-soft);
-    margin-top: 6px;
-  }
+  .kpi-foot { font-size: 11.5px; color: var(--ink-soft); margin-top: 6px; }
 
-  /* Before/After comparison */
-  .compare {
-    display: grid;
-    grid-template-columns: 1fr 60px 1fr;
-    gap: 0;
-    align-items: stretch;
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    overflow: hidden;
-    margin-bottom: 8px;
-  }
-  .compare-side {
-    padding: 20px 24px;
-  }
+  /* before / after */
+  .compare { display: grid; grid-template-columns: 1fr 56px 1fr; align-items: stretch; background: white; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 8px; }
+  .compare-side { padding: 22px 26px; }
   .compare-side.before { background: #fef2f2; }
   .compare-side.after  { background: #f0fdf4; }
-  .compare-label {
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    margin-bottom: 12px;
-  }
+  .compare-label { font-size: 10.5px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 14px; }
   .compare-side.before .compare-label { color: #b91c1c; }
   .compare-side.after  .compare-label { color: #15803d; }
-  .compare-arrow {
-    display: flex; align-items: center; justify-content: center;
-    background: var(--n8n);
-    color: white;
-    font-size: 22px;
-    font-weight: 800;
-  }
-  .compare ul {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .compare ul li {
-    font-size: 12.5px;
-    color: var(--ink);
-    line-height: 1.45;
-  }
-  .compare ul li strong {
-    font-variant-numeric: tabular-nums;
-    font-weight: 700;
-  }
+  .compare-arrow { display: flex; align-items: center; justify-content: center; background: var(--n8n); color: white; font-size: 22px; font-weight: 800; }
+  .compare ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .compare ul li { font-size: 13px; color: var(--ink); line-height: 1.5; }
+  .compare ul li strong { font-variant-numeric: tabular-nums; font-weight: 700; }
   .compare-side.before ul li strong { color: #b91c1c; }
   .compare-side.after  ul li strong { color: #15803d; }
 
-  /* CTA */
-  .hero-cta {
-    margin-top: 28px;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding-top: 22px;
-    border-top: 1px dashed var(--border);
-  }
-  .hero-cta a {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: var(--ink);
-    color: white;
-    padding: 11px 18px;
-    border-radius: 8px;
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: 700;
-    transition: background .15s, transform .15s;
-  }
-  .hero-cta a:hover {
-    background: var(--n8n);
-    transform: translateY(-1px);
-  }
-  .hero-cta .cta-hint {
-    font-size: 12px;
-    color: var(--muted);
-  }
+  /* Buttons */
+  .btn-primary { display: inline-flex; align-items: center; gap: 8px; background: var(--ink); color: white; padding: 13px 22px; border-radius: 10px; text-decoration: none; font-size: 14px; font-weight: 700; transition: background .15s, transform .15s; border: none; cursor: pointer; font-family: inherit; }
+  .btn-primary:hover { background: var(--n8n); transform: translateY(-1px); }
+  .btn-secondary { display: inline-flex; align-items: center; gap: 8px; background: white; color: var(--ink); padding: 13px 22px; border-radius: 10px; text-decoration: none; font-size: 14px; font-weight: 600; border: 1.5px solid var(--border); transition: border-color .15s, transform .15s; cursor: pointer; font-family: inherit; }
+  .btn-secondary:hover { border-color: var(--n8n); transform: translateY(-1px); }
+  .hero-cta { margin-top: 32px; display: flex; align-items: center; gap: 16px; padding-top: 24px; border-top: 1px dashed var(--border); flex-wrap: wrap; }
+  .hero-cta .cta-hint { font-size: 12.5px; color: var(--muted); }
 
-  /* ── DEMO MODE ─────────────────────── */
-  .demo-bar {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 10px 18px;
-    background: linear-gradient(180deg, #fff 0%, #faf9f6 100%);
-    border-bottom: 1px solid var(--border);
-    flex-wrap: wrap;
-    position: relative;
-  }
-  .demo-btn {
-    appearance: none;
-    background: var(--ink);
-    color: white;
-    border: none;
-    border-radius: 6px;
-    padding: 7px 14px;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    font-family: inherit;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    transition: background .15s, transform .1s;
-  }
+  /* ── WORKFLOW PANEL ──────────────────────────────────── */
+  .wf-panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin-bottom: 32px; box-shadow: var(--shadow); }
+  .wf-bar { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--border); background: #fcfcfa; }
+  .wf-tag { background: var(--n8n); color: white; font-weight: 800; font-size: 11px; padding: 3px 10px; border-radius: 5px; letter-spacing: 0.5px; }
+  .wf-bar h2 { font-size: 15px; font-weight: 700; color: var(--ink); }
+  .wf-bar .wf-sub { font-size: 12px; color: var(--ink-soft); margin-left: 4px; }
+  .wf-bar .wf-spacer { flex: 1; }
+  .wf-bar .wf-stat { font-size: 11.5px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+  .wf-bar .wf-stat::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #22c55e; }
+
+  .canvas-wrap { position: relative; overflow: auto; background: radial-gradient(circle, var(--canvas-dot) 1px, transparent 1.2px); background-size: 18px 18px; background-color: var(--canvas); cursor: grab; }
+  .canvas-wrap.grabbing { cursor: grabbing; }
+  .canvas { position: relative; }
+  .canvas svg.edges { position: absolute; top: 0; left: 0; pointer-events: none; overflow: visible; }
+  .edge { fill: none; stroke: var(--line-strong); stroke-width: 1.6; }
+  .edge.dashed { stroke-dasharray: 5 4; stroke: #c2410c; stroke-width: 1.4; opacity: 0.7; }
+  .edge-arrow { fill: var(--line-strong); }
+  .edge-arrow-err { fill: #c2410c; }
+
+  /* ── NODE ────────────────────────────────────────────── */
+  .node { position: absolute; width: 220px; background: var(--card); border: 1px solid #d4d4d4; border-radius: 8px; box-shadow: var(--shadow); display: flex; align-items: stretch; overflow: hidden; transition: box-shadow .15s, transform .15s, border-color .15s; cursor: default; }
+  .node:hover { box-shadow: var(--shadow-hover); border-color: var(--n8n); transform: translateY(-1px); z-index: 5; }
+  .node .icon { width: 46px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: white; font-weight: 800; font-size: 14px; border-right: 1px solid rgba(0,0,0,0.06); }
+  .node .body { padding: 8px 10px 9px; flex: 1; min-width: 0; }
+  .node .label { font-size: 12px; font-weight: 700; color: var(--ink); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .node .desc { font-size: 10.5px; color: var(--ink-soft); margin-top: 2px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .node::before, .node::after { content: ''; position: absolute; top: 50%; width: 10px; height: 10px; border-radius: 50%; background: var(--card); border: 1.5px solid var(--line-strong); transform: translateY(-50%); z-index: 2; }
+  .node::before { left: -6px; }
+  .node::after  { right: -6px; }
+  .node.no-in::before { display: none; }
+  .node.no-out::after { display: none; }
+
+  .icon-schedule { background: #14b8a6; } .icon-webhook  { background: #0ea5e9; }
+  .icon-switch   { background: #0f172a; } .icon-if       { background: #ec4899; }
+  .icon-set      { background: #475569; } .icon-code     { background: #f97316; }
+  .icon-loop     { background: #6366f1; } .icon-merge    { background: #64748b; }
+  .icon-exec     { background: #1d4ed8; } .icon-sp       { background: #0078d4; }
+  .icon-gmail    { background: #ea4335; } .icon-http     { background: #8b5cf6; }
+  .icon-claude   { background: #d97757; } .icon-airtable { background: #f59e0b; }
+  .icon-error    { background: #ef4444; } .icon-trigger  { background: #b91c1c; }
+  .icon-output   { background: #16a34a; } .icon-wait     { background: #0891b2; }
+
+  /* zones */
+  .zone { position: absolute; border: 1.5px dashed transparent; border-radius: 14px; pointer-events: none; z-index: 0; }
+  .zone-label { position: absolute; top: 10px; left: 16px; padding: 4px 10px; font-size: 10.5px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; border-radius: 4px; background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+  .zone-num { display: inline-block; width: 18px; height: 18px; border-radius: 50%; margin-right: 6px; font-size: 10px; line-height: 18px; text-align: center; color: white; vertical-align: -3px; }
+  .sticky { position: absolute; background: #fef9c3; border: 1px solid #fde047; border-radius: 4px; padding: 7px 10px; font-size: 10.5px; color: #713f12; box-shadow: var(--shadow); max-width: 210px; line-height: 1.4; z-index: 4; }
+  .sticky strong { color: #422006; }
+  .sticky.cyan { background: #cffafe; border-color: #67e8f9; color: #155e75; }
+  .sticky.cyan strong { color: #0e7490; }
+
+  /* demo bar */
+  .demo-bar { display: flex; align-items: center; gap: 14px; padding: 10px 20px; background: linear-gradient(180deg, #fff 0%, #faf9f6 100%); border-bottom: 1px solid var(--border); flex-wrap: wrap; position: relative; }
+  .demo-btn { appearance: none; background: var(--ink); color: white; border: none; border-radius: 6px; padding: 7px 14px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 6px; transition: background .15s, transform .1s; }
   .demo-btn:hover { background: var(--n8n); transform: translateY(-1px); }
-  .demo-btn.secondary {
-    background: white; color: var(--ink-soft);
-    border: 1px solid var(--border);
-  }
-  .demo-btn.secondary:hover {
-    background: #fafaf7; color: var(--ink);
-    border-color: var(--n8n); transform: none;
-  }
+  .demo-btn.secondary { background: white; color: var(--ink-soft); border: 1px solid var(--border); }
+  .demo-btn.secondary:hover { background: #fafaf7; color: var(--ink); border-color: var(--n8n); transform: none; }
   .demo-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
-
-  .demo-speed {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 11px;
-    color: var(--muted);
-    padding-left: 8px;
-    border-left: 1px solid var(--border);
-    margin-left: 4px;
-  }
+  .demo-speed { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); padding-left: 8px; border-left: 1px solid var(--border); margin-left: 4px; }
   .demo-speed span { margin-right: 6px; }
-  .demo-speed button {
-    appearance: none;
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    padding: 4px 9px;
-    font-size: 11px;
-    font-weight: 700;
-    cursor: pointer;
-    font-family: inherit;
-    color: var(--ink-soft);
-    transition: all .15s;
-  }
+  .demo-speed button { appearance: none; background: white; border: 1px solid var(--border); border-radius: 4px; padding: 4px 9px; font-size: 11px; font-weight: 700; cursor: pointer; font-family: inherit; color: var(--ink-soft); transition: all .15s; }
   .demo-speed button:hover { border-color: var(--n8n); color: var(--ink); }
-  .demo-speed button.on {
-    background: var(--ink); color: white; border-color: var(--ink);
-  }
-
-  .demo-info {
-    flex: 1;
-    min-width: 260px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding-left: 14px;
-    border-left: 1px solid var(--border);
-  }
-  .demo-info .step {
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    color: var(--n8n);
-    white-space: nowrap;
-    font-variant-numeric: tabular-nums;
-  }
-  .demo-info .label {
-    font-size: 12.5px;
-    color: var(--ink);
-    font-weight: 500;
-    flex: 1;
-  }
+  .demo-speed button.on { background: var(--ink); color: white; border-color: var(--ink); }
+  .demo-info { flex: 1; min-width: 260px; display: flex; align-items: center; gap: 12px; padding-left: 14px; border-left: 1px solid var(--border); }
+  .demo-info .step { font-size: 10px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: var(--n8n); white-space: nowrap; }
+  .demo-info .label { font-size: 12.5px; color: var(--ink); font-weight: 500; flex: 1; }
   .demo-info.idle .step { color: var(--muted); }
   .demo-info.idle .label { color: var(--ink-soft); font-style: italic; }
   .demo-info.done .step { color: #16a34a; }
+  .demo-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #ebebe5; }
+  .demo-progress-fill { height: 100%; background: linear-gradient(90deg, #ff6d5a, #d97757); width: 0%; transition: width .4s ease; }
 
-  .demo-progress {
-    position: absolute;
-    left: 0; right: 0; bottom: 0;
-    height: 3px;
-    background: #ebebe5;
-  }
-  .demo-progress-fill {
-    height: 100%;
-    background: linear-gradient(90deg, #ff6d5a, #d97757);
-    width: 0%;
-    transition: width .4s ease;
-  }
-
-  /* Active node — pulse glow */
-  .node.active {
-    border-color: var(--n8n) !important;
-    box-shadow:
-      0 0 0 3px rgba(255,109,90,0.28),
-      0 6px 22px rgba(255,109,90,0.4) !important;
-    z-index: 12;
-    animation: pulse-glow 1.4s ease-in-out infinite;
-  }
+  .node.active { border-color: var(--n8n) !important; box-shadow: 0 0 0 3px rgba(255,109,90,0.28), 0 6px 22px rgba(255,109,90,0.4) !important; z-index: 12; animation: pulse-glow 1.4s ease-in-out infinite; }
   @keyframes pulse-glow {
-    0%, 100% {
-      box-shadow:
-        0 0 0 3px rgba(255,109,90,0.28),
-        0 6px 22px rgba(255,109,90,0.4);
-    }
-    50% {
-      box-shadow:
-        0 0 0 7px rgba(255,109,90,0.14),
-        0 6px 28px rgba(255,109,90,0.55);
-    }
+    0%, 100% { box-shadow: 0 0 0 3px rgba(255,109,90,0.28), 0 6px 22px rgba(255,109,90,0.4); }
+    50% { box-shadow: 0 0 0 7px rgba(255,109,90,0.14), 0 6px 28px rgba(255,109,90,0.55); }
   }
-
-  /* Completed node */
-  .node.completed {
-    border-color: #86efac !important;
-    background: #f7fef9 !important;
-  }
+  .node.completed { border-color: #86efac !important; background: #f7fef9 !important; }
   .node.completed .icon { opacity: 0.88; }
+  .travel-dot { fill: var(--n8n); filter: drop-shadow(0 0 6px rgba(255,109,90,0.85)); }
+  .edge.traversed { stroke: #86efac; stroke-width: 1.8; }
 
-  /* Travel dot in SVG */
-  .travel-dot {
-    fill: var(--n8n);
-    filter: drop-shadow(0 0 6px rgba(255,109,90,0.85));
-  }
+  /* ── LEGEND ──────────────────────────────────────────── */
+  .legend { padding: 24px 28px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); margin-bottom: 32px; }
+  .legend h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--ink-soft); margin-bottom: 16px; font-weight: 700; }
+  .legend-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 10px 20px; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-soft); }
+  .legend-swatch { width: 24px; height: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 800; font-size: 11px; flex-shrink: 0; }
 
-  /* Traversed edge */
-  .edge.traversed {
-    stroke: #86efac;
-    stroke-width: 1.8;
+  /* ── ROI CALCULATOR ──────────────────────────────────── */
+  .roi-card { background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%); border-radius: 20px; padding: 48px; color: white; box-shadow: var(--shadow-lg); position: relative; overflow: hidden; }
+  .roi-card::before { content: ''; position: absolute; top: -60px; right: -60px; width: 260px; height: 260px; background: radial-gradient(circle, rgba(255,109,90,0.18) 0%, transparent 70%); }
+  .roi-card .section-eyebrow { color: #ff6d5a; }
+  .roi-card .section-title { color: white; }
+  .roi-card .section-sub { color: #94a3b8; }
+  .roi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+  .roi-controls { display: flex; flex-direction: column; gap: 28px; }
+  .roi-field label { display: block; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #94a3b8; margin-bottom: 10px; }
+  .roi-slider-wrap { display: flex; align-items: center; gap: 14px; }
+  .roi-slider { -webkit-appearance: none; appearance: none; flex: 1; height: 4px; background: #334155; border-radius: 4px; outline: none; }
+  .roi-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: #ff6d5a; cursor: pointer; box-shadow: 0 0 0 4px rgba(255,109,90,0.2); }
+  .roi-val { font-size: 22px; font-weight: 800; color: white; min-width: 80px; text-align: right; letter-spacing: -0.5px; }
+  .roi-results { display: flex; flex-direction: column; gap: 16px; }
+  .roi-result-card { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 22px 24px; }
+  .roi-result-label { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #64748b; margin-bottom: 8px; }
+  .roi-result-value { font-size: 38px; font-weight: 900; letter-spacing: -1.5px; line-height: 1; }
+  .roi-result-value.green { color: #4ade80; }
+  .roi-result-value.orange { color: #ff6d5a; }
+  .roi-result-sub { font-size: 12.5px; color: #64748b; margin-top: 6px; }
+
+  /* ── INTEGRATIONS ────────────────────────────────────── */
+  .integrations-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; }
+  .integration-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px 16px; text-align: center; transition: transform .2s, box-shadow .2s, border-color .2s; }
+  .integration-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); border-color: var(--n8n); }
+  .integration-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; margin: 0 auto 12px; font-weight: 800; }
+  .integration-name { font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+  .integration-role { font-size: 11.5px; color: var(--ink-soft); line-height: 1.4; }
+
+  /* ── SECURITY ────────────────────────────────────────── */
+  .security-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .security-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 28px 28px 24px; transition: transform .2s, box-shadow .2s; }
+  .security-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+  .security-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 16px; }
+  .security-card h3 { font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 10px; }
+  .security-card p { font-size: 13px; color: var(--ink-soft); line-height: 1.6; }
+
+  /* ── TIMELINE ────────────────────────────────────────── */
+  .timeline-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: start; }
+  .timeline { position: relative; padding-left: 32px; }
+  .timeline::before { content: ''; position: absolute; left: 10px; top: 8px; bottom: 8px; width: 2px; background: linear-gradient(180deg, #ef4444, #f59e0b, #1d4ed8, #16a34a); border-radius: 2px; }
+  .timeline-item { position: relative; margin-bottom: 36px; }
+  .timeline-item:last-child { margin-bottom: 0; }
+  .timeline-dot { position: absolute; left: -30px; top: 4px; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; color: white; box-shadow: 0 0 0 4px white; }
+  .timeline-item:nth-child(1) .timeline-dot { background: #ef4444; }
+  .timeline-item:nth-child(2) .timeline-dot { background: #f59e0b; }
+  .timeline-item:nth-child(3) .timeline-dot { background: #1d4ed8; }
+  .timeline-item:nth-child(4) .timeline-dot { background: #16a34a; }
+  .timeline-week { font-size: 10.5px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--n8n); margin-bottom: 6px; }
+  .timeline-title { font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 8px; }
+  .timeline-desc { font-size: 13px; color: var(--ink-soft); line-height: 1.6; }
+  .timeline-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .timeline-tag { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px; background: #f1f5f9; color: var(--ink-soft); }
+  .timeline-summary { background: linear-gradient(145deg, #f0fdf4, #dcfce7); border: 1px solid #86efac; border-radius: 16px; padding: 28px; }
+  .timeline-summary h3 { font-size: 18px; font-weight: 800; color: #15803d; margin-bottom: 16px; }
+  .timeline-summary-item { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+  .timeline-summary-item:last-child { margin-bottom: 0; }
+  .ts-num { width: 28px; height: 28px; border-radius: 8px; background: #16a34a; color: white; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .ts-text { font-size: 13px; color: #166534; line-height: 1.5; }
+  .ts-text strong { font-weight: 700; }
+
+  /* ── FAQ ─────────────────────────────────────────────── */
+  .faq-list { display: flex; flex-direction: column; gap: 12px; }
+  .faq-item { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; transition: border-color .2s; }
+  .faq-item.open { border-color: var(--n8n); }
+  .faq-q { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px; cursor: pointer; gap: 16px; font-size: 15px; font-weight: 600; color: var(--ink); user-select: none; transition: background .15s; }
+  .faq-q:hover { background: #fafaf7; }
+  .faq-chevron { width: 28px; height: 28px; border-radius: 8px; background: #f1f5f9; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; transition: transform .25s, background .15s; }
+  .faq-item.open .faq-chevron { transform: rotate(180deg); background: var(--n8n); color: white; }
+  .faq-a { padding: 0 24px; max-height: 0; overflow: hidden; transition: max-height .35s ease, padding .35s ease; font-size: 14px; color: var(--ink-soft); line-height: 1.7; }
+  .faq-item.open .faq-a { padding: 0 24px 20px; max-height: 300px; }
+
+  /* ── FINAL CTA ───────────────────────────────────────── */
+  .final-cta { background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%); border-radius: 24px; padding: 64px 60px; text-align: center; position: relative; overflow: hidden; box-shadow: var(--shadow-lg); }
+  .final-cta::before { content: ''; position: absolute; top: -100px; left: 50%; transform: translateX(-50%); width: 400px; height: 400px; background: radial-gradient(circle, rgba(255,109,90,0.15) 0%, transparent 70%); pointer-events: none; }
+  .final-cta h2 { font-size: 38px; font-weight: 900; color: white; line-height: 1.15; letter-spacing: -1px; margin-bottom: 16px; position: relative; }
+  .final-cta h2 span { color: #ff6d5a; }
+  .final-cta p { font-size: 16px; color: #94a3b8; line-height: 1.6; max-width: 520px; margin: 0 auto 36px; position: relative; }
+  .final-cta-actions { display: flex; justify-content: center; align-items: center; gap: 16px; flex-wrap: wrap; position: relative; }
+  .btn-cta-main { display: inline-flex; align-items: center; gap: 10px; background: #ff6d5a; color: white; padding: 16px 30px; border-radius: 12px; text-decoration: none; font-size: 15px; font-weight: 700; transition: background .15s, transform .15s; }
+  .btn-cta-main:hover { background: #e55240; transform: translateY(-2px); }
+  .btn-cta-secondary { display: inline-flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.08); color: white; padding: 16px 30px; border-radius: 12px; text-decoration: none; font-size: 15px; font-weight: 600; border: 1.5px solid rgba(255,255,255,0.15); transition: background .15s, transform .15s; }
+  .btn-cta-secondary:hover { background: rgba(255,255,255,0.14); transform: translateY(-2px); }
+  .final-cta-note { margin-top: 24px; font-size: 12.5px; color: #475569; position: relative; display: flex; justify-content: center; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .final-cta-note span { display: flex; align-items: center; gap: 6px; }
+
+  .footnote { text-align: center; font-size: 12px; color: var(--muted); padding: 24px 0 0; }
+  .footnote strong { color: var(--ink-soft); }
+
+  @media (max-width: 900px) {
+    .pillars, .kpis, .security-grid, .timeline-layout { grid-template-columns: 1fr; }
+    .integrations-grid { grid-template-columns: repeat(3, 1fr); }
+    .pipeline-mini { grid-template-columns: 1fr 1fr; }
+    .roi-grid { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+    .hero h2 { font-size: 28px; }
+    .hero { padding: 32px 24px; }
+    .final-cta { padding: 40px 28px; }
+    .final-cta h2 { font-size: 26px; }
   }
 </style>
 </head>
 <body>
 
-  <!-- TOP BAR -->
-  <div class="topbar">
+<!-- STICKY NAV -->
+<nav class="sticky-nav">
+  <a class="nav-brand" href="#">
+    <div class="nav-logo">n8</div>
+    <span class="nav-brand-text">Agent Audit Comptable</span>
+  </a>
+  <div class="nav-links">
+    <a href="#section-solution">Solution</a>
+    <a href="#section-roi">ROI</a>
+    <a href="#section-workflow">Workflow</a>
+    <a href="#section-securite">Sécurité</a>
+    <a href="#section-mise-en-place">Mise en place</a>
+    <a href="#section-faq">FAQ</a>
+    <a href="#section-contact" class="nav-cta">Démarrer →</a>
+  </div>
+</nav>
+
+<div class="page">
+
+  <!-- TOPBAR -->
+  <div class="topbar fade-in">
     <div class="brand">
       <div class="brand-logo">n8</div>
       <div>
@@ -789,27 +387,19 @@
     </div>
     <div class="meta-chips">
       <span class="chip">⚙️ <strong>n8n</strong> self-hosted</span>
-      <span class="chip">🤖 <strong>Claude</strong> Anthropic</span>
+      <span class="chip">🤖 <strong>Claude AI</strong> Anthropic</span>
       <span class="chip">☁️ <strong>SharePoint</strong> + VILOGI API</span>
       <span class="chip">📅 v3.1 · Mai 2026</span>
     </div>
   </div>
 
-  <!-- ═══════════════════════════════════ -->
-  <!-- HERO / RÉSUMÉ EXÉCUTIF              -->
-  <!-- ═══════════════════════════════════ -->
-  <div class="hero">
-    <div class="hero-eyebrow">Cartographie technique · proposition</div>
+  <!-- HERO -->
+  <div id="section-solution" class="hero fade-in">
+    <div class="hero-eyebrow">Proposition commerciale · Cartographie technique</div>
     <h2>Un <span class="accent">agent autonome</span> qui audite la comptabilité<br>de la copropriété chaque mois, sans intervention humaine.</h2>
-    <p class="hero-lede">
-      Un seul workflow n8n orchestre la collecte des documents comptables, déclenche 7 contrôles
-      d'audit par IA Claude, produit un rapport professionnel de 10 sections, puis l'archive
-      sur SharePoint et l'envoie à l'expert-comptable. Tous les mois. Tous les ans. Sans oubli.
-    </p>
+    <p class="hero-lede">Un seul workflow n8n orchestre la collecte des documents comptables, déclenche 7 contrôles d'audit par IA Claude, produit un rapport professionnel de 10 sections, puis l'archive sur SharePoint et l'envoie à l'expert-comptable. Tous les mois. Tous les ans. Sans oubli.</p>
 
-    <!-- 3 PILIERS -->
     <div class="pillars">
-
       <div class="pillar problem">
         <div class="pillar-label">● Le problème</div>
         <h3>L'audit manuel coûte cher et reste fragile</h3>
@@ -820,89 +410,43 @@
           <li>Pas de traçabilité homogène d'un mois sur l'autre</li>
         </ul>
       </div>
-
       <div class="pillar solution">
         <div class="pillar-label">● La solution</div>
         <h3>Un workflow n8n + Claude AI, 100% automatique</h3>
         <ul>
           <li>Collecte directe SharePoint &amp; VILOGI (zéro saisie manuelle)</li>
           <li>7 contrôles d'audit + 11 règles de détection appliquées par IA</li>
-          <li>Rapport pro 10 sections généré et archivé tout seul</li>
+          <li>Rapport pro 10 sections généré et archivé automatiquement</li>
           <li>Email automatique à l'expert-comptable + log de chaque exécution</li>
         </ul>
       </div>
-
       <div class="pillar gains">
         <div class="pillar-label">● Les gains</div>
         <h3>Du temps gagné, des anomalies détectées, zéro risque oublié</h3>
         <ul>
           <li>De 8h à ~15 min par audit mensuel (−97 %)</li>
-          <li>De 4 audits/an à 12 + 1 annuel</li>
+          <li>De 4 audits/an à 12 mensuels + 1 annuel</li>
           <li>19 anomalies pré-identifiées sur 2025 — ~50 k€ d'impact</li>
           <li>Traçabilité 100 % : tout est archivé, daté, signé</li>
         </ul>
       </div>
-
     </div>
 
-    <!-- PIPELINE SIMPLIFIÉ -->
     <div class="pipeline-mini">
-      <div class="pm-step">
-        <div class="pm-num">1</div>
-        <div class="pm-title">Déclencheur</div>
-        <div class="pm-sub">Mensuel automatique<br>ou demande manuelle</div>
-      </div>
-      <div class="pm-step">
-        <div class="pm-num">2</div>
-        <div class="pm-title">Collecte</div>
-        <div class="pm-sub">SharePoint + VILOGI<br>fusion prioritaire</div>
-      </div>
-      <div class="pm-step">
-        <div class="pm-num">3</div>
-        <div class="pm-title">Audit IA</div>
-        <div class="pm-sub">7 contrôles Claude<br>+ 11 règles métier</div>
-      </div>
-      <div class="pm-step">
-        <div class="pm-num">4</div>
-        <div class="pm-title">Synthèse</div>
-        <div class="pm-sub">Rapport pro<br>10 sections (MD/HTML)</div>
-      </div>
-      <div class="pm-step">
-        <div class="pm-num">5</div>
-        <div class="pm-title">Diffusion</div>
-        <div class="pm-sub">Archive SharePoint<br>+ email expert</div>
-      </div>
+      <div class="pm-step"><div class="pm-num">1</div><div class="pm-title">Déclencheur</div><div class="pm-sub">Mensuel automatique<br>ou demande manuelle</div></div>
+      <div class="pm-step"><div class="pm-num">2</div><div class="pm-title">Collecte</div><div class="pm-sub">SharePoint + VILOGI<br>fusion prioritaire</div></div>
+      <div class="pm-step"><div class="pm-num">3</div><div class="pm-title">Audit IA</div><div class="pm-sub">7 contrôles Claude<br>+ 11 règles métier</div></div>
+      <div class="pm-step"><div class="pm-num">4</div><div class="pm-title">Synthèse</div><div class="pm-sub">Rapport pro<br>10 sections (MD/HTML)</div></div>
+      <div class="pm-step"><div class="pm-num">5</div><div class="pm-title">Diffusion</div><div class="pm-sub">Archive SharePoint<br>+ email expert</div></div>
     </div>
 
-    <!-- KPIs -->
     <div class="kpis">
-      <div class="kpi">
-        <div class="kpi-label">Temps par audit</div>
-        <div class="kpi-value">15<span class="unit">min</span></div>
-        <div class="kpi-delta down">↓ 97 % vs 8h manuel</div>
-        <div class="kpi-foot">Déclenchement → email envoyé</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-label">Coût opérationnel</div>
-        <div class="kpi-value">~0,20<span class="unit">€</span></div>
-        <div class="kpi-delta down">↓ vs ~400 € expert</div>
-        <div class="kpi-foot">8 appels Claude · API n8n</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-label">Anomalies détectées</div>
-        <div class="kpi-value">19</div>
-        <div class="kpi-delta up">~50 k€ impact</div>
-        <div class="kpi-foot">Référence exercice 2025</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-label">Fréquence d'audit</div>
-        <div class="kpi-value">13<span class="unit">×/an</span></div>
-        <div class="kpi-delta up">↑ 12 mensuels + 1 annuel</div>
-        <div class="kpi-foot">+ déclenchement manuel illimité</div>
-      </div>
+      <div class="kpi"><div class="kpi-label">Temps par audit</div><div class="kpi-value">15<span class="unit">min</span></div><div class="kpi-delta down">↓ 97 % vs 8h manuel</div><div class="kpi-foot">Déclenchement → email envoyé</div></div>
+      <div class="kpi"><div class="kpi-label">Coût opérationnel</div><div class="kpi-value">~0,20<span class="unit">€</span></div><div class="kpi-delta down">↓ vs ~400 € expert</div><div class="kpi-foot">8 appels Claude · API n8n</div></div>
+      <div class="kpi"><div class="kpi-label">Anomalies détectées</div><div class="kpi-value">19</div><div class="kpi-delta up">~50 k€ impact récupéré</div><div class="kpi-foot">Référence exercice 2025</div></div>
+      <div class="kpi"><div class="kpi-label">Fréquence d'audit</div><div class="kpi-value">13<span class="unit">×/an</span></div><div class="kpi-delta up">↑ 12 mensuels + 1 annuel</div><div class="kpi-foot">+ déclenchement manuel illimité</div></div>
     </div>
 
-    <!-- BEFORE / AFTER -->
     <div class="compare">
       <div class="compare-side before">
         <div class="compare-label">▲ Avant — Process manuel</div>
@@ -927,74 +471,298 @@
       </div>
     </div>
 
-    <!-- CTA -->
     <div class="hero-cta">
-      <a href="#workflow-detail">Voir le détail technique →</a>
+      <a href="#section-contact" class="btn-primary">Démarrer le projet →</a>
+      <a href="#section-workflow" class="btn-secondary">Voir le workflow technique</a>
       <span class="cta-hint">Workflow n8n complet · 6 zones · ~40 nodes · gestion d'erreurs incluse</span>
     </div>
   </div>
 
-
-  <!-- UNIFIED WORKFLOW -->
-  <div class="wf-panel" id="workflow-detail">
-    <div class="wf-bar">
-      <span class="wf-tag">WORKFLOW</span>
-      <h2>Pipeline complet — 1 → 5 — de la collecte à la diffusion</h2>
-      <span class="wf-sub">5 zones · ~40 nodes · exécution mensuelle &amp; annuelle</span>
-      <div class="wf-spacer"></div>
-      <span class="wf-stat">Active</span>
-    </div>
-    <div class="demo-bar">
-      <button class="demo-btn" id="btn-play">▶ Démarrer la démo</button>
-      <button class="demo-btn secondary" id="btn-reset">⟲ Reset</button>
-      <div class="demo-speed">
-        <span>Vitesse</span>
-        <button data-speed="0.5">0,5×</button>
-        <button data-speed="1" class="on">1×</button>
-        <button data-speed="2">2×</button>
-        <button data-speed="4">4×</button>
+  <!-- ROI CALCULATOR -->
+  <div id="section-roi" class="section fade-in">
+    <div class="roi-card">
+      <div class="roi-grid">
+        <div>
+          <div class="section-eyebrow">Calculateur de retour sur investissement</div>
+          <div class="section-title">Combien économisez-vous avec cet agent ?</div>
+          <div class="section-sub">Ajustez les paramètres selon votre situation réelle et visualisez l'économie générée.</div>
+          <div class="roi-controls">
+            <div class="roi-field">
+              <label>Nombre de copropriétés gérées</label>
+              <div class="roi-slider-wrap">
+                <input type="range" class="roi-slider" id="roi-nb" min="1" max="50" value="5">
+                <span class="roi-val" id="roi-nb-val">5</span>
+              </div>
+            </div>
+            <div class="roi-field">
+              <label>Heures d'audit par copropriété / mois</label>
+              <div class="roi-slider-wrap">
+                <input type="range" class="roi-slider" id="roi-hours" min="2" max="20" value="8">
+                <span class="roi-val" id="roi-hours-val">8h</span>
+              </div>
+            </div>
+            <div class="roi-field">
+              <label>Tarif horaire expert (€)</label>
+              <div class="roi-slider-wrap">
+                <input type="range" class="roi-slider" id="roi-rate" min="50" max="200" step="10" value="80">
+                <span class="roi-val" id="roi-rate-val">80€</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="roi-results">
+          <div class="roi-result-card">
+            <div class="roi-result-label">Coût annuel actuel (manuel)</div>
+            <div class="roi-result-value orange" id="roi-current">38 400 €</div>
+            <div class="roi-result-sub">Basé sur vos paramètres · 12 mois</div>
+          </div>
+          <div class="roi-result-card">
+            <div class="roi-result-label">Économie annuelle avec l'agent</div>
+            <div class="roi-result-value green" id="roi-saving">38 250 €</div>
+            <div class="roi-result-sub">Coût agent : ~150 € / an (infrastructure + API)</div>
+          </div>
+          <div class="roi-result-card">
+            <div class="roi-result-label">ROI dès le</div>
+            <div class="roi-result-value green" id="roi-payback">2ème mois</div>
+            <div class="roi-result-sub">Amortissement total de la mise en place</div>
+          </div>
+        </div>
       </div>
-      <div class="demo-info idle" id="demo-info">
-        <div class="step" id="demo-step">PRÊT</div>
-        <div class="label" id="demo-label">Cliquez sur ▶ pour lancer une démo guidée du pipeline</div>
-      </div>
-      <div class="demo-progress"><div class="demo-progress-fill" id="demo-fill"></div></div>
-    </div>
-    <div class="canvas-wrap" id="cwrap" style="height: 980px;">
-      <div class="canvas" id="cv-main" style="width: 4500px; height: 960px;"></div>
     </div>
   </div>
 
-  <!-- LEGEND -->
-  <div class="legend">
-    <h3>Légende des nodes n8n</h3>
-    <div class="legend-grid">
-      <div class="legend-item"><div class="legend-swatch icon-schedule">⏰</div> Schedule Trigger</div>
-      <div class="legend-item"><div class="legend-swatch icon-webhook">↯</div> Webhook</div>
-      <div class="legend-item"><div class="legend-swatch icon-switch">⤭</div> Switch / IF</div>
-      <div class="legend-item"><div class="legend-swatch icon-set">≡</div> Set</div>
-      <div class="legend-item"><div class="legend-swatch icon-code">{}</div> Code (JavaScript)</div>
-      <div class="legend-item"><div class="legend-swatch icon-loop">↻</div> Loop / SplitInBatches</div>
-      <div class="legend-item"><div class="legend-swatch icon-merge">◆</div> Merge</div>
-      <div class="legend-item"><div class="legend-swatch icon-sp">SP</div> SharePoint / MS Graph</div>
-      <div class="legend-item"><div class="legend-swatch icon-gmail">✉</div> Gmail</div>
-      <div class="legend-item"><div class="legend-swatch icon-http">⌬</div> HTTP Request</div>
-      <div class="legend-item"><div class="legend-swatch icon-claude">C</div> Claude AI (Anthropic)</div>
-      <div class="legend-item"><div class="legend-swatch icon-airtable">AT</div> Airtable / Sheets</div>
-      <div class="legend-item"><div class="legend-swatch icon-wait">⏸</div> Wait / Retry</div>
-      <div class="legend-item"><div class="legend-swatch icon-error">⚠</div> Error Trigger</div>
-      <div class="legend-item"><div class="legend-swatch icon-output">→</div> End / Return</div>
+  <!-- INTEGRATIONS -->
+  <div class="section fade-in">
+    <div class="section-eyebrow">Écosystème technique</div>
+    <div class="section-title">Intégrations natives, zéro développement custom</div>
+    <div class="section-sub">Tous les outils s'interconnectent nativement via n8n. Pas de code à maintenir, pas de connecteur propriétaire.</div>
+    <div class="integrations-grid">
+      <div class="integration-card"><div class="integration-icon" style="background:#fff1f0; font-size:24px;">⚙️</div><div class="integration-name">n8n</div><div class="integration-role">Orchestrateur<br>self-hosted</div></div>
+      <div class="integration-card"><div class="integration-icon" style="background:#fdf4ef; color:#d97757; font-size:18px; font-weight:900;">C</div><div class="integration-name">Claude AI</div><div class="integration-role">7 contrôles<br>+ synthèse</div></div>
+      <div class="integration-card"><div class="integration-icon" style="background:#eff6ff; color:#0078d4; font-size:16px; font-weight:800;">SP</div><div class="integration-name">SharePoint</div><div class="integration-role">Stockage docs<br>+ rapports</div></div>
+      <div class="integration-card"><div class="integration-icon" style="background:#fef2f2; font-size:22px;">✉️</div><div class="integration-name">Gmail</div><div class="integration-role">Envoi rapports<br>+ alertes</div></div>
+      <div class="integration-card"><div class="integration-icon" style="background:#faf5ff; color:#8b5cf6; font-size:16px; font-weight:800;">API</div><div class="integration-name">VILOGI API</div><div class="integration-role">Grand Livre<br>Balance · Impayés</div></div>
+      <div class="integration-card"><div class="integration-icon" style="background:#fffbeb; color:#f59e0b; font-size:16px; font-weight:800;">AT</div><div class="integration-name">Airtable</div><div class="integration-role">Logs d'audit<br>+ historique</div></div>
+    </div>
+  </div>
+
+  <!-- WORKFLOW DETAIL -->
+  <div id="section-workflow" class="section fade-in">
+    <div class="section-eyebrow">Architecture technique</div>
+    <div class="section-title">Le workflow complet, node par node</div>
+    <div class="section-sub">Explorez l'intégralité du pipeline. Utilisez la démo pour voir les données circuler en temps réel.</div>
+    <div class="wf-panel">
+      <div class="wf-bar">
+        <span class="wf-tag">WORKFLOW</span>
+        <h2>Pipeline complet — 1 → 5 — de la collecte à la diffusion</h2>
+        <span class="wf-sub">5 zones · ~40 nodes · exécution mensuelle &amp; annuelle</span>
+        <div class="wf-spacer"></div>
+        <span class="wf-stat">Active</span>
+      </div>
+      <div class="demo-bar">
+        <button class="demo-btn" id="btn-play">▶ Démarrer la démo</button>
+        <button class="demo-btn secondary" id="btn-reset">⟲ Reset</button>
+        <div class="demo-speed">
+          <span>Vitesse</span>
+          <button data-speed="0.5">0,5×</button>
+          <button data-speed="1" class="on">1×</button>
+          <button data-speed="2">2×</button>
+          <button data-speed="4">4×</button>
+        </div>
+        <div class="demo-info idle" id="demo-info">
+          <div class="step" id="demo-step">PRÊT</div>
+          <div class="label" id="demo-label">Cliquez sur ▶ pour lancer une démo guidée du pipeline</div>
+        </div>
+        <div class="demo-progress"><div class="demo-progress-fill" id="demo-fill"></div></div>
+      </div>
+      <div class="canvas-wrap" id="cwrap" style="height: 980px;">
+        <div class="canvas" id="cv-main" style="width: 4500px; height: 960px;"></div>
+      </div>
+    </div>
+    <div class="legend">
+      <h3>Légende des nodes n8n</h3>
+      <div class="legend-grid">
+        <div class="legend-item"><div class="legend-swatch icon-schedule">⏰</div> Schedule Trigger</div>
+        <div class="legend-item"><div class="legend-swatch icon-webhook">↯</div> Webhook</div>
+        <div class="legend-item"><div class="legend-swatch icon-switch">⤭</div> Switch / IF</div>
+        <div class="legend-item"><div class="legend-swatch icon-set">≡</div> Set</div>
+        <div class="legend-item"><div class="legend-swatch icon-code">{}</div> Code (JavaScript)</div>
+        <div class="legend-item"><div class="legend-swatch icon-loop">↻</div> Loop / SplitInBatches</div>
+        <div class="legend-item"><div class="legend-swatch icon-merge">◆</div> Merge</div>
+        <div class="legend-item"><div class="legend-swatch icon-sp">SP</div> SharePoint / MS Graph</div>
+        <div class="legend-item"><div class="legend-swatch icon-gmail">✉</div> Gmail</div>
+        <div class="legend-item"><div class="legend-swatch icon-http">⌬</div> HTTP Request</div>
+        <div class="legend-item"><div class="legend-swatch icon-claude">C</div> Claude AI (Anthropic)</div>
+        <div class="legend-item"><div class="legend-swatch icon-airtable">AT</div> Airtable / Sheets</div>
+        <div class="legend-item"><div class="legend-swatch icon-wait">⏸</div> Wait / Retry</div>
+        <div class="legend-item"><div class="legend-swatch icon-error">⚠</div> Error Trigger</div>
+        <div class="legend-item"><div class="legend-swatch icon-output">→</div> End / Return</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECURITY -->
+  <div id="section-securite" class="section fade-in">
+    <div class="section-eyebrow">Confiance &amp; Conformité</div>
+    <div class="section-title">Vos données restent sous votre contrôle</div>
+    <div class="section-sub">Architecture pensée pour la confidentialité des données comptables de vos copropriétaires.</div>
+    <div class="security-grid">
+      <div class="security-card"><div class="security-icon" style="background:#eff6ff; font-size:22px;">🏠</div><h3>Hébergement souverain</h3><p>n8n tourne sur votre propre serveur ou cloud privé. Aucune donnée comptable ne transite par un serveur tiers non maîtrisé. Contrôle total sur l'infrastructure.</p></div>
+      <div class="security-card"><div class="security-icon" style="background:#f0fdf4; font-size:22px;">🔒</div><h3>Conformité RGPD</h3><p>Les données de vos copropriétaires ne quittent jamais vos systèmes (SharePoint + Airtable). Les appels Claude AI sont stateless — aucune mémorisation de vos données.</p></div>
+      <div class="security-card"><div class="security-icon" style="background:#fefce8; font-size:22px;">🔑</div><h3>Secrets sécurisés</h3><p>Tous les accès (VILOGI, SharePoint, Gmail, Anthropic) gérés via Credentials chiffrés n8n. Aucun secret en clair dans le code. Révocation possible à tout moment.</p></div>
+      <div class="security-card"><div class="security-icon" style="background:#faf5ff; font-size:22px;">🛡️</div><h3>Gestion d'erreurs robuste</h3><p>Fallback automatique si une source est KO, retry intelligent (3 essais), alerte immédiate par email si le pipeline est incomplet. Zéro audit silencieux.</p></div>
+      <div class="security-card"><div class="security-icon" style="background:#fff1f0; font-size:22px;">📋</div><h3>Traçabilité complète</h3><p>Chaque exécution est loggée : date, durée, nombre d'anomalies, statut de chaque étape, URL du rapport. Historique consultable dans Airtable ou Google Sheets.</p></div>
+      <div class="security-card"><div class="security-icon" style="background:#f0fdf4; font-size:22px;">✅</div><h3>Auditabilité</h3><p>Le code de chaque node est documenté et versionné. L'expert-comptable peut auditer les règles IA appliquées. Chaque rapport liste les contrôles effectués.</p></div>
+    </div>
+  </div>
+
+  <!-- TIMELINE -->
+  <div id="section-mise-en-place" class="section fade-in">
+    <div class="timeline-layout">
+      <div>
+        <div class="section-eyebrow">Déploiement</div>
+        <div class="section-title">Opérationnel en 4 semaines</div>
+        <div class="section-sub">Un calendrier réaliste, sans dépendance à des développements longs.</div>
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-dot">1</div>
+            <div class="timeline-week">Semaine 1</div>
+            <div class="timeline-title">Configuration &amp; accès</div>
+            <div class="timeline-desc">Mise en place de n8n self-hosted, configuration des credentials (SharePoint OAuth2, Gmail, Anthropic, VILOGI). Vérification des accès aux données comptables 2025.</div>
+            <div class="timeline-tags"><span class="timeline-tag">n8n install</span><span class="timeline-tag">Credentials</span><span class="timeline-tag">Tests API VILOGI</span></div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot">2</div>
+            <div class="timeline-week">Semaine 2</div>
+            <div class="timeline-title">Workflow Collecte</div>
+            <div class="timeline-desc">Construction du Workflow 2 (collecte SharePoint + VILOGI), tests avec les documents comptables réels de l'immeuble 027. Validation de la fusion des sources.</div>
+            <div class="timeline-tags"><span class="timeline-tag">SharePoint</span><span class="timeline-tag">VILOGI API</span><span class="timeline-tag">Tests données réelles</span></div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot">3</div>
+            <div class="timeline-week">Semaine 3</div>
+            <div class="timeline-title">Workflow Analyse Claude</div>
+            <div class="timeline-desc">Intégration des 7 contrôles Claude + synthèse 10 sections. Calibrage des prompts sur les données réelles 2025. Validation des anomalies avec l'expert-comptable.</div>
+            <div class="timeline-tags"><span class="timeline-tag">Claude AI</span><span class="timeline-tag">7 contrôles</span><span class="timeline-tag">Validation expert</span></div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot">4</div>
+            <div class="timeline-week">Semaine 4</div>
+            <div class="timeline-title">Assemblage final &amp; activation</div>
+            <div class="timeline-desc">Assemblage de l'orchestrateur, configuration des crons, activation gestion d'erreurs. Premier run réel supervisé. Livraison documentation complète.</div>
+            <div class="timeline-tags"><span class="timeline-tag">Crons activés</span><span class="timeline-tag">Premier run réel</span><span class="timeline-tag">Livraison</span></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="timeline-summary">
+          <h3>Ce qui est inclus</h3>
+          <div class="timeline-summary-item"><div class="ts-num">✓</div><div class="ts-text"><strong>4 workflows n8n</strong> complets et documentés (orchestrateur, collecte, analyse, erreurs)</div></div>
+          <div class="timeline-summary-item"><div class="ts-num">✓</div><div class="ts-text"><strong>7 prompts Claude calibrés</strong> sur le plan comptable copropriété 2005 et vos données réelles</div></div>
+          <div class="timeline-summary-item"><div class="ts-num">✓</div><div class="ts-text"><strong>Template rapport 10 sections</strong> au format Markdown + HTML prêt pour l'expert-comptable</div></div>
+          <div class="timeline-summary-item"><div class="ts-num">✓</div><div class="ts-text"><strong>Dashboard Airtable</strong> d'historique des exécutions et des anomalies détectées</div></div>
+          <div class="timeline-summary-item"><div class="ts-num">✓</div><div class="ts-text"><strong>Formation de 2h</strong> pour prendre en main les workflows et modifier les paramètres</div></div>
+          <div class="timeline-summary-item"><div class="ts-num">✓</div><div class="ts-text"><strong>Support 30 jours</strong> post-livraison pour les ajustements et questions</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div id="section-faq" class="section fade-in">
+    <div class="section-eyebrow">Questions fréquentes</div>
+    <div class="section-title">Tout ce que vous voulez savoir</div>
+    <div class="section-sub">Les réponses aux questions que se posent tous nos clients avant de démarrer.</div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <div class="faq-q">L'IA peut-elle faire des erreurs dans l'audit ? Quel niveau de fiabilité ?<span class="faq-chevron">▼</span></div>
+        <div class="faq-a">Claude AI applique des règles déterministes définies par un expert-comptable (les 11 règles R1-R11 et 7 contrôles C1-C7). Le modèle ne "décide" pas — il vérifie des critères précis. Les anomalies détectées sont accompagnées de la référence comptable et du montant. L'expert-comptable valide avant toute action. L'agent est un outil de détection, pas de décision.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Mes données comptables sont-elles en sécurité ?<span class="faq-chevron">▼</span></div>
+        <div class="faq-a">n8n tourne sur votre propre infrastructure. Les données comptables ne quittent jamais vos systèmes, sauf pour les appels Claude AI qui sont stateless (sans mémoire, sans stockage). SharePoint reste votre espace de stockage. Tous les accès sont protégés par OAuth2 et credentials chiffrés. Conformité RGPD assurée.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Que se passe-t-il si VILOGI ou SharePoint est indisponible ?<span class="faq-chevron">▼</span></div>
+        <div class="faq-a">Le Workflow 4 gère tous ces cas : si SharePoint est KO, l'agent bascule sur VILOGI seul. Si VILOGI est KO, il utilise les documents SharePoint. Si les deux sont KO, vous recevez une alerte immédiate. Le rapport peut être déclenché manuellement via webhook une fois les sources disponibles.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Peut-on adapter l'agent à d'autres copropriétés ?<span class="faq-chevron">▼</span></div>
+        <div class="faq-a">Oui. L'agent est conçu avec des variables d'environnement (immeuble_id, VILOGI_BASE_URL, etc.) qui permettent de dupliquer facilement le workflow pour un autre immeuble. Pour un portefeuille de 10, 20 ou 50 copropriétés, il suffit d'instancier le workflow autant de fois que nécessaire sur le même n8n. Le coût marginal est quasi nul.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Faut-il des compétences techniques pour utiliser et maintenir l'agent ?<span class="faq-chevron">▼</span></div>
+        <div class="faq-a">Non. n8n dispose d'une interface visuelle no-code/low-code. Une fois livré, l'agent tourne seul. Pour modifier un paramètre (date, seuil, email), il suffit de changer une variable dans un nœud "Set". Une formation de 2h est incluse pour prendre en main les workflows en autonomie.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Quel est le coût total de fonctionnement après déploiement ?<span class="faq-chevron">▼</span></div>
+        <div class="faq-a">Le coût récurrent est minimal : environ 0,20 € par audit × 13 audits = ~2,60 €/an en coût API. À cela s'ajoute l'hébergement n8n (~5-10€/mois sur VPS, ou gratuit sur infrastructure existante). Total : moins de 150 €/an pour un immeuble, contre ~4 800 € en coût expert actuel.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FINAL CTA -->
+  <div id="section-contact" class="section fade-in">
+    <div class="final-cta">
+      <h2>Prêt à automatiser votre<br><span>audit comptable</span> ?</h2>
+      <p>Déployons cet agent sur votre copropriété. Premier audit automatique en moins de 4 semaines.</p>
+      <div class="final-cta-actions">
+        <a href="mailto:rogertobiasfouda@gmail.com?subject=Demande%20d%C3%A9ploiement%20Agent%20Audit%20Comptable&body=Bonjour%2C%0A%0AJe%20souhaite%20d%C3%A9ployer%20l%27agent%20audit%20comptable.%0A%0ANom%20de%20la%20copropri%C3%A9t%C3%A9%20%3A%0ANombre%20d%27immeubles%20%3A%0ALogiciel%20de%20gestion%20%3A%0A%0ACordialement" class="btn-cta-main">✉ Démarrer le projet</a>
+        <a href="#section-workflow" class="btn-cta-secondary">Revoir le workflow technique</a>
+      </div>
+      <div class="final-cta-note">
+        <span>✓ Déploiement en 4 semaines</span>
+        <span>✓ Formation incluse</span>
+        <span>✓ Support 30 jours</span>
+        <span>✓ Sans engagement long terme</span>
+      </div>
     </div>
   </div>
 
   <div class="footnote">
-    <strong>Pipeline unifié</strong> — 5 zones fonctionnelles · 7 contrôles Claude en parallèle · gestion d'erreurs non-bloquante
+    <strong>Agent Audit Comptable v3.1</strong> — Pipeline n8n unifié · 5 zones · 7 contrôles Claude en parallèle · gestion d'erreurs non-bloquante · Mai 2026
   </div>
 
+</div>
+
 <script>
-/* ──────────────────────────────────────────────────────
-   ICON GLYPHS
-   ────────────────────────────────────────────────────── */
+/* SCROLL ANIMATIONS */
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+}, { threshold: 0.08 });
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+/* ROI CALCULATOR */
+function updateROI() {
+  const nb    = parseInt(document.getElementById('roi-nb').value);
+  const hours = parseInt(document.getElementById('roi-hours').value);
+  const rate  = parseInt(document.getElementById('roi-rate').value);
+  document.getElementById('roi-nb-val').textContent    = nb;
+  document.getElementById('roi-hours-val').textContent = hours + 'h';
+  document.getElementById('roi-rate-val').textContent  = rate + '€';
+  const current = nb * hours * rate * 12;
+  const agentCost = nb * 150;
+  const saving = current - agentCost;
+  const paybackMonths = Math.ceil(agentCost / (current / 12));
+  const fmt = n => n.toLocaleString('fr-FR') + ' €';
+  document.getElementById('roi-current').textContent = fmt(current);
+  document.getElementById('roi-saving').textContent  = fmt(saving);
+  document.getElementById('roi-payback').textContent = paybackMonths <= 1 ? '1er mois' : paybackMonths + 'ème mois';
+}
+['roi-nb','roi-hours','roi-rate'].forEach(id => document.getElementById(id).addEventListener('input', updateROI));
+updateROI();
+
+/* FAQ ACCORDION */
+document.querySelectorAll('.faq-q').forEach(q => {
+  q.addEventListener('click', () => {
+    const item = q.parentElement;
+    const wasOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+    if (!wasOpen) item.classList.add('open');
+  });
+});
+
+/* WORKFLOW ICONS */
 const ICONS = {
   schedule:'⏰', webhook:'↯', switch:'⤭', if:'?', set:'≡',
   code:'{}', loop:'↻', merge:'◆', exec:'▷', sp:'SP',
@@ -1004,9 +772,6 @@ const ICONS = {
 
 const NODE_W = 220, NODE_H = 56;
 
-/* ──────────────────────────────────────────────────────
-   ZONES — fonds de couleur derrière les nodes
-   ────────────────────────────────────────────────────── */
 const ZONES = [
   { x:20,   y:30,  w:240,  h:340, num:'1', label:'Déclencheurs',          bg:'#fef2f2', border:'#fecaca', numBg:'#ef4444' },
   { x:280,  y:30,  w:480,  h:340, num:'2', label:'Initialisation',        bg:'#f8fafc', border:'#cbd5e1', numBg:'#475569' },
@@ -1016,39 +781,23 @@ const ZONES = [
   { x:20,   y:680, w:1500, h:260, num:'6', label:'Gestion des erreurs',   bg:'#fff7ed', border:'#fed7aa', numBg:'#c2410c' },
 ];
 
-/* ──────────────────────────────────────────────────────
-   NODES — disposés en flux gauche → droite
-   ────────────────────────────────────────────────────── */
 const NODES = [
-  /* ── 1 · TRIGGERS ────────────────────────────── */
   { id:'t_month', x:40,   y:90,  app:'schedule', label:'Schedule mensuel', desc:'Cron · 1er du mois 06:00',  noIn:true },
   { id:'t_year',  x:40,   y:190, app:'schedule', label:'Schedule annuel',  desc:'Cron · 5 janvier 06:00',     noIn:true },
   { id:'t_hook',  x:40,   y:290, app:'webhook',  label:'Webhook manuel',   desc:'POST /audit/run',            noIn:true },
-
-  /* ── 2 · INIT ────────────────────────────────── */
   { id:'sw_type', x:300,  y:190, app:'switch',   label:'Switch — type',    desc:'mensuel · annuel · rapide' },
   { id:'set_var', x:540,  y:190, app:'set',      label:'Set variables',    desc:'immeuble 027 · période · mode' },
-
-  /* ── 3 · COLLECTE (2 branches) ──────────────── */
-  /* Branche A — SharePoint */
   { id:'sp_list', x:800,  y:100, app:'sp',       label:'SharePoint List',    desc:'GET /Documents_Comptables' },
   { id:'loop',    x:1040, y:100, app:'loop',     label:'Loop items',         desc:'SplitInBatches · 1 à 1' },
   { id:'sp_dl',   x:1280, y:100, app:'sp',       label:'SharePoint Download', desc:'binary → buffer' },
   { id:'code_ex', x:1520, y:100, app:'code',     label:'Code — Extract',     desc:'détection type + texte' },
-
-  /* Branche B — VILOGI */
   { id:'http_au', x:800,  y:380, app:'http',     label:'HTTP — Auth VILOGI', desc:'POST /auth · Bearer token' },
   { id:'http_gl', x:1040, y:380, app:'http',     label:'HTTP — Grand Livre', desc:'GET /immeuble/027/grand-livre' },
   { id:'http_ba', x:1280, y:380, app:'http',     label:'HTTP — Balance',     desc:'GET /immeuble/027/balance' },
   { id:'http_de', x:1520, y:380, app:'http',     label:'HTTP — Dépenses+',   desc:'/depenses /impayes /banque' },
-
-  /* Fusion */
   { id:'merge_s', x:1780, y:240, app:'merge',    label:'Merge sources',      desc:'priorité SharePoint > VILOGI' },
   { id:'code_vf', x:2030, y:240, app:'code',     label:'Code — Vérif',       desc:'complétude · manquants' },
-
-  /* ── 4 · ANALYSE ─────────────────────────────── */
   { id:'set_pr',  x:2320, y:330, app:'set',      label:'Set — Prompts',      desc:'prépare 7 contextes Claude' },
-
   { id:'c1', x:2560, y:80,  app:'claude', label:'Claude C1 — Équilibre',     desc:'Débit = Crédit · sens cptes' },
   { id:'c2', x:2560, y:160, app:'claude', label:'Claude C2 — Fonds travaux', desc:'art. 14-2 ALUR · seuil 5%' },
   { id:'c3', x:2560, y:240, app:'claude', label:'Claude C3 — Factures',      desc:'TNM · VEOLIA · EDF · ASC.' },
@@ -1056,20 +805,14 @@ const NODES = [
   { id:'c5', x:2560, y:400, app:'claude', label:'Claude C5 — Banque',        desc:'GL 51200000 vs Soc. Gén.' },
   { id:'c6', x:2560, y:480, app:'claude', label:'Claude C6 — Impayés',       desc:'45000xxx · alerte >20%' },
   { id:'c7', x:2560, y:560, app:'claude', label:'Claude C7 — Dettes',        desc:'40xxx · justificatifs GL' },
-
   { id:'merge_a', x:2840, y:320, app:'merge',  label:'Merge anomalies',    desc:'7 sorties → liste unique' },
   { id:'code_co', x:3080, y:320, app:'code',   label:'Code — Consolidation', desc:'🔴 6 · 🟠 9 · 🟡 4 · impact €' },
   { id:'cs',      x:3320, y:320, app:'claude', label:'Claude — Synthèse',  desc:'rapport 10 sections (MD)' },
-
-  /* ── 5 · ARCHIVAGE & DIFFUSION ──────────────── */
   { id:'sp_up',   x:3560, y:320, app:'sp',     label:'SharePoint Upload',  desc:'rapport.md → /Rapports_Audit' },
   { id:'sp_url',  x:3800, y:320, app:'sp',     label:'SharePoint Share',   desc:'récupérer URL de partage' },
-
   { id:'gm_exp',  x:4080, y:200, app:'gmail',    label:'Gmail → Expert',     desc:'synthèse + lien SharePoint', noOut:true },
-  { id:'gm_usr',  x:4080, y:320, app:'gmail',    label:'Gmail → Utilisateur',desc:'confirmation d\'exécution',  noOut:true },
+  { id:'gm_usr',  x:4080, y:320, app:'gmail',    label:'Gmail → Utilisateur',desc:"confirmation d'exécution",  noOut:true },
   { id:'at_log',  x:4080, y:440, app:'airtable', label:'Airtable Log',       desc:'run_id · status · timing',   noOut:true },
-
-  /* ── 6 · ERREURS ─────────────────────────────── */
   { id:'err',     x:40,   y:760, app:'error',    label:'Error Trigger',     desc:'capture toute erreur', noIn:true },
   { id:'sw_err',  x:300,  y:760, app:'switch',   label:'Switch — étape',    desc:'collecte · analyse · diffusion' },
   { id:'fb_sp',   x:560,  y:700, app:'sp',       label:'Fallback Drive',    desc:'SharePoint KO → Google Drive' },
@@ -1081,110 +824,61 @@ const NODES = [
   { id:'set_st',  x:1080, y:860, app:'set',      label:'Set statut',        desc:'ok · partiel · erreur', noOut:true },
 ];
 
-/* ──────────────────────────────────────────────────────
-   EDGES — connexions entre nodes
-   ────────────────────────────────────────────────────── */
 const EDGES = [
-  /* Triggers → Switch */
   ['t_month','sw_type'], ['t_year','sw_type'], ['t_hook','sw_type'],
   ['sw_type','set_var'],
-
-  /* Init → 2 branches collecte */
   ['set_var','sp_list'], ['set_var','http_au'],
-
-  /* Branche SharePoint */
   ['sp_list','loop'], ['loop','sp_dl'], ['sp_dl','code_ex'], ['code_ex','merge_s'],
-
-  /* Branche VILOGI */
   ['http_au','http_gl'], ['http_gl','http_ba'], ['http_ba','http_de'], ['http_de','merge_s'],
-
-  /* Vérif → Analyse */
   ['merge_s','code_vf'], ['code_vf','set_pr'],
-
-  /* Set prompts → 7 Claude */
   ['set_pr','c1'], ['set_pr','c2'], ['set_pr','c3'], ['set_pr','c4'],
   ['set_pr','c5'], ['set_pr','c6'], ['set_pr','c7'],
-
-  /* 7 Claude → Merge anomalies */
   ['c1','merge_a'], ['c2','merge_a'], ['c3','merge_a'], ['c4','merge_a'],
   ['c5','merge_a'], ['c6','merge_a'], ['c7','merge_a'],
-
   ['merge_a','code_co'], ['code_co','cs'],
-
-  /* Synthèse → Archivage */
   ['cs','sp_up'], ['sp_up','sp_url'],
-
-  /* Archivage → 3 sorties */
   ['sp_url','gm_exp'], ['sp_url','gm_usr'], ['sp_url','at_log'],
-
-  /* Erreurs — branche */
   ['err','sw_err'],
   ['sw_err','fb_sp'], ['sw_err','wait'], ['sw_err','rt_cl'],
   ['fb_sp','merge_e'], ['wait','merge_e'], ['rt_cl','merge_e'],
   ['merge_e','gm_alt'], ['merge_e','at_err'], ['merge_e','set_st'],
-
-  /* Liens dashed : nodes critiques → Error trigger */
   ['code_ex','err', {dashed:true}],
   ['http_de','err', {dashed:true}],
   ['cs','err',      {dashed:true}],
   ['gm_exp','err',  {dashed:true}],
 ];
 
-/* ──────────────────────────────────────────────────────
-   STICKIES
-   ────────────────────────────────────────────────────── */
 const STICKIES = [
   { x:1780, y:50, html:'<strong>Règle de priorité</strong><br>Si un document existe sur SharePoint <em>ET</em> VILOGI, SharePoint gagne.' },
   { x:3320, y:560, cyan:true, html:'<strong>Référence 2025</strong><br>19 anomalies pré-identifiées<br>🔴 6 · 🟠 9 · 🟡 4 · ~50 000 €' },
   { x:4080, y:580, html:'<strong>Sortie finale</strong><br>3 destinations parallèles : expert-comptable, utilisateur, log Airtable.' },
 ];
 
-/* Stockage global pour le moteur de démo */
-const EDGE_PATHS = {};   // {`${from}-${to}`: <path>}
-let DEMO_SVG = null;     // référence au <svg> pour ajouter les dots
+const EDGE_PATHS = {};
+let DEMO_SVG = null;
 
-/* ──────────────────────────────────────────────────────
-   RENDER
-   ────────────────────────────────────────────────────── */
 function render(canvasId) {
   const root = document.getElementById(canvasId);
   if (!root) return;
-
-  /* zones */
   ZONES.forEach(z => {
     const el = document.createElement('div');
     el.className = 'zone';
-    el.style.cssText = `
-      left:${z.x}px; top:${z.y}px;
-      width:${z.w}px; height:${z.h}px;
-      background:${z.bg}; border-color:${z.border};
-    `;
+    el.style.cssText = `left:${z.x}px;top:${z.y}px;width:${z.w}px;height:${z.h}px;background:${z.bg};border-color:${z.border};`;
     const lab = document.createElement('div');
     lab.className = 'zone-label';
     lab.innerHTML = `<span class="zone-num" style="background:${z.numBg}">${z.num}</span>${z.label}`;
     el.appendChild(lab);
     root.appendChild(el);
   });
-
-  /* svg edges */
   const svgns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(svgns, 'svg');
   svg.setAttribute('class','edges');
   svg.setAttribute('width', root.style.width);
   svg.setAttribute('height', root.style.height);
   const defs = document.createElementNS(svgns, 'defs');
-  defs.innerHTML = `
-    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5"
-            markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 z" class="edge-arrow"/>
-    </marker>
-    <marker id="arr-err" viewBox="0 0 10 10" refX="9" refY="5"
-            markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 z" class="edge-arrow-err"/>
-    </marker>`;
+  defs.innerHTML = `<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" class="edge-arrow"/></marker><marker id="arr-err" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" class="edge-arrow-err"/></marker>`;
   svg.appendChild(defs);
   DEMO_SVG = svg;
-
   const nodeById = Object.fromEntries(NODES.map(n=>[n.id, n]));
   EDGES.forEach(([a,b,opts]) => {
     const A = nodeById[a], B = nodeById[b];
@@ -1193,14 +887,9 @@ function render(canvasId) {
     const x1 = A.x + NODE_W, y1 = A.y + NODE_H/2;
     const x2 = B.x,          y2 = B.y + NODE_H/2;
     const dx = Math.max(40, Math.abs(x2 - x1) * 0.45);
-
-    let d;
-    if (isDashed && y2 > y1 + 200) {
-      // Vertical-ish path for error connections
-      d = `M ${x1} ${y1} C ${x1+60} ${y1}, ${x2-60} ${y2}, ${x2} ${y2}`;
-    } else {
-      d = `M ${x1} ${y1} C ${x1+dx} ${y1}, ${x2-dx} ${y2}, ${x2} ${y2}`;
-    }
+    const d = (isDashed && y2 > y1 + 200)
+      ? `M ${x1} ${y1} C ${x1+60} ${y1}, ${x2-60} ${y2}, ${x2} ${y2}`
+      : `M ${x1} ${y1} C ${x1+dx} ${y1}, ${x2-dx} ${y2}, ${x2} ${y2}`;
     const p = document.createElementNS(svgns, 'path');
     p.setAttribute('d', d);
     p.setAttribute('class', 'edge' + (isDashed ? ' dashed' : ''));
@@ -1209,263 +898,141 @@ function render(canvasId) {
     svg.appendChild(p);
   });
   root.appendChild(svg);
-
-  /* nodes */
   NODES.forEach(n => {
     const el = document.createElement('div');
     el.className = 'node' + (n.noIn?' no-in':'') + (n.noOut?' no-out':'');
     el.setAttribute('data-node-id', n.id);
-    el.style.left = n.x + 'px';
-    el.style.top  = n.y + 'px';
-    el.innerHTML = `
-      <div class="icon icon-${n.app}">${ICONS[n.app] || '•'}</div>
-      <div class="body">
-        <div class="label">${n.label}</div>
-        <div class="desc">${n.desc || ''}</div>
-      </div>`;
+    el.style.left = n.x + 'px'; el.style.top = n.y + 'px';
+    el.innerHTML = `<div class="icon icon-${n.app}">${ICONS[n.app]||'•'}</div><div class="body"><div class="label">${n.label}</div><div class="desc">${n.desc||''}</div></div>`;
     root.appendChild(el);
   });
-
-  /* stickies */
   STICKIES.forEach(s => {
     const el = document.createElement('div');
     el.className = 'sticky' + (s.cyan ? ' cyan' : '');
-    el.style.left = s.x + 'px';
-    el.style.top  = s.y + 'px';
+    el.style.left = s.x + 'px'; el.style.top = s.y + 'px';
     el.innerHTML = s.html;
     root.appendChild(el);
   });
 }
-
 render('cv-main');
 
-/* ──────────────────────────────────────────────────────
-   DEMO ENGINE — pilote le point lumineux + activation
-   ────────────────────────────────────────────────────── */
+/* DEMO ENGINE */
 const STAGES = [
-  { nodes:['t_month'],                              label:'⏰ Déclenchement automatique — 1er du mois, 06:00' },
-  { nodes:['sw_type'],                              label:'⤭ Routage selon le type d\'audit (mensuel sélectionné)' },
-  { nodes:['set_var'],                              label:'≡ Initialisation — immeuble 027, période mars 2025' },
-  { nodes:['sp_list','http_au'],                    label:'☁️ Lancement collecte en parallèle (SharePoint + auth VILOGI)' },
-  { nodes:['loop','http_gl'],                       label:'📂 Itération sur les documents · récupération du Grand Livre' },
-  { nodes:['sp_dl','http_ba'],                      label:'⬇️ Téléchargement des fichiers · récupération de la Balance' },
-  { nodes:['code_ex','http_de'],                    label:'⚙️ Extraction du texte · récupération Dépenses / Impayés / Banque' },
-  { nodes:['merge_s'],                              label:'◆ Fusion des sources — SharePoint prioritaire sur VILOGI' },
-  { nodes:['code_vf'],                              label:'✅ Vérification de la complétude des documents' },
-  { nodes:['set_pr'],                               label:'🧠 Préparation des 7 prompts envoyés à Claude' },
-  { nodes:['c1','c2','c3','c4','c5','c6','c7'],     label:'🤖 Exécution parallèle des 7 contrôles Claude — équilibre, fonds, factures, règles, banque, impayés, dettes' },
-  { nodes:['merge_a'],                              label:'◆ Consolidation des 7 résultats d\'analyse' },
-  { nodes:['code_co'],                              label:'📊 Classement des anomalies — 🔴 critiques · 🟠 importantes · 🟡 mineures + impact €' },
-  { nodes:['cs'],                                   label:'📝 Génération du rapport pro 10 sections (Markdown)' },
-  { nodes:['sp_up'],                                label:'☁️ Upload du rapport sur SharePoint — /Rapports_Audit/2025/03_Mars' },
-  { nodes:['sp_url'],                               label:'🔗 Récupération de l\'URL de partage SharePoint' },
-  { nodes:['gm_exp','gm_usr','at_log'],             label:'📧 Diffusion — email expert-comptable, confirmation utilisateur, log Airtable' },
+  { nodes:['t_month'],                          label:'⏰ Déclenchement automatique — 1er du mois, 06:00' },
+  { nodes:['sw_type'],                          label:"⤭ Routage selon le type d'audit (mensuel sélectionné)" },
+  { nodes:['set_var'],                          label:'≡ Initialisation — immeuble 027, période mars 2025' },
+  { nodes:['sp_list','http_au'],                label:'☁️ Lancement collecte en parallèle (SharePoint + auth VILOGI)' },
+  { nodes:['loop','http_gl'],                   label:'📂 Itération sur les documents · récupération du Grand Livre' },
+  { nodes:['sp_dl','http_ba'],                  label:'⬇️ Téléchargement des fichiers · récupération de la Balance' },
+  { nodes:['code_ex','http_de'],                label:'⚙️ Extraction du texte · récupération Dépenses / Impayés / Banque' },
+  { nodes:['merge_s'],                          label:'◆ Fusion des sources — SharePoint prioritaire sur VILOGI' },
+  { nodes:['code_vf'],                          label:'✅ Vérification de la complétude des documents' },
+  { nodes:['set_pr'],                           label:'🧠 Préparation des 7 prompts envoyés à Claude' },
+  { nodes:['c1','c2','c3','c4','c5','c6','c7'], label:'🤖 Exécution parallèle des 7 contrôles Claude — équilibre, fonds, factures, règles, banque, impayés, dettes' },
+  { nodes:['merge_a'],                          label:'◆ Consolidation des 7 résultats d\'analyse' },
+  { nodes:['code_co'],                          label:'📊 Classement des anomalies — 🔴 critiques · 🟠 importantes · 🟡 mineures + impact €' },
+  { nodes:['cs'],                               label:'📝 Génération du rapport pro 10 sections (Markdown)' },
+  { nodes:['sp_up'],                            label:'☁️ Upload du rapport sur SharePoint — /Rapports_Audit/2025/03_Mars' },
+  { nodes:['sp_url'],                           label:'🔗 Récupération de l\'URL de partage SharePoint' },
+  { nodes:['gm_exp','gm_usr','at_log'],         label:'📧 Diffusion — email expert-comptable, confirmation utilisateur, log Airtable' },
 ];
 
-const DEMO = {
-  playing: false,
-  speed: 1,
-  stageIdx: -1,
-  rafs: [],
-  timers: [],
-};
+const DEMO = { playing:false, speed:1, stageIdx:-1, rafs:[], timers:[] };
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
-function getNodeEl(id) {
-  return document.querySelector(`[data-node-id="${id}"]`);
-}
-function setStatus(stepText, labelText, mode, progress) {
+function getNodeEl(id) { return document.querySelector(`[data-node-id="${id}"]`); }
+function setStatus(s,l,m,p) {
   const info = document.getElementById('demo-info');
-  info.classList.remove('idle', 'done');
-  if (mode) info.classList.add(mode);
-  document.getElementById('demo-step').textContent  = stepText;
-  document.getElementById('demo-label').textContent = labelText;
-  if (typeof progress === 'number') {
-    document.getElementById('demo-fill').style.width = progress + '%';
-  }
+  info.classList.remove('idle','done'); if(m) info.classList.add(m);
+  document.getElementById('demo-step').textContent = s;
+  document.getElementById('demo-label').textContent = l;
+  if(typeof p==='number') document.getElementById('demo-fill').style.width = p+'%';
 }
 function clearAnimations() {
-  DEMO.rafs.forEach(id => cancelAnimationFrame(id));
-  DEMO.timers.forEach(id => clearTimeout(id));
-  DEMO.rafs.length = 0;
-  DEMO.timers.length = 0;
-  document.querySelectorAll('.travel-dot').forEach(d => d.remove());
+  DEMO.rafs.forEach(id=>cancelAnimationFrame(id)); DEMO.timers.forEach(id=>clearTimeout(id));
+  DEMO.rafs.length=0; DEMO.timers.length=0;
+  document.querySelectorAll('.travel-dot').forEach(d=>d.remove());
 }
 function resetDemo() {
-  DEMO.playing = false;
-  DEMO.stageIdx = -1;
-  clearAnimations();
-  document.querySelectorAll('.node.active, .node.completed').forEach(n => {
-    n.classList.remove('active', 'completed');
-  });
-  document.querySelectorAll('.edge.traversed').forEach(e => e.classList.remove('traversed'));
-  setStatus('PRÊT', 'Cliquez sur ▶ pour lancer une démo guidée du pipeline', 'idle', 0);
-  document.getElementById('btn-play').textContent = '▶ Démarrer la démo';
+  DEMO.playing=false; DEMO.stageIdx=-1; clearAnimations();
+  document.querySelectorAll('.node.active,.node.completed').forEach(n=>n.classList.remove('active','completed'));
+  document.querySelectorAll('.edge.traversed').forEach(e=>e.classList.remove('traversed'));
+  setStatus('PRÊT','Cliquez sur ▶ pour lancer une démo guidée du pipeline','idle',0);
+  document.getElementById('btn-play').textContent='▶ Démarrer la démo';
 }
-
-function animateDot(pathEl, duration, onDone) {
-  const len = pathEl.getTotalLength();
-  const dot = document.createElementNS(SVG_NS, 'circle');
-  dot.setAttribute('r', '5');
-  dot.setAttribute('class', 'travel-dot');
+function animateDot(pathEl,duration,onDone) {
+  const len=pathEl.getTotalLength();
+  const dot=document.createElementNS(SVG_NS,'circle');
+  dot.setAttribute('r','5'); dot.setAttribute('class','travel-dot');
   DEMO_SVG.appendChild(dot);
-  const start = performance.now();
+  const start=performance.now();
   function tick(now) {
-    if (!DEMO.playing) { dot.remove(); return; }
-    const t = Math.min(1, (now - start) / duration);
-    const eased = t < 0.5 ? 2*t*t : -1+(4-2*t)*t; // ease-in-out quad
-    const p = pathEl.getPointAtLength(eased * len);
-    dot.setAttribute('cx', p.x);
-    dot.setAttribute('cy', p.y);
-    if (t < 1) {
-      DEMO.rafs.push(requestAnimationFrame(tick));
-    } else {
-      dot.remove();
-      pathEl.classList.add('traversed');
-      onDone();
-    }
+    if(!DEMO.playing){dot.remove();return;}
+    const t=Math.min(1,(now-start)/duration);
+    const e=t<0.5?2*t*t:-1+(4-2*t)*t;
+    const p=pathEl.getPointAtLength(e*len);
+    dot.setAttribute('cx',p.x); dot.setAttribute('cy',p.y);
+    if(t<1){DEMO.rafs.push(requestAnimationFrame(tick));}
+    else{dot.remove();pathEl.classList.add('traversed');onDone();}
   }
   DEMO.rafs.push(requestAnimationFrame(tick));
 }
-
 function playStage(idx) {
-  if (!DEMO.playing) return;
-  if (idx >= STAGES.length) {
-    // Pipeline terminé
-    DEMO.playing = false;
-    setStatus('TERMINÉ', '🎉 Pipeline exécuté avec succès — rapport envoyé à l\'expert-comptable', 'done', 100);
-    document.getElementById('btn-play').textContent = '▶ Rejouer la démo';
+  if(!DEMO.playing) return;
+  if(idx>=STAGES.length) {
+    DEMO.playing=false;
+    setStatus('TERMINÉ',"🎉 Pipeline exécuté avec succès — rapport envoyé à l'expert-comptable",'done',100);
+    document.getElementById('btn-play').textContent='▶ Rejouer la démo';
     return;
   }
-  DEMO.stageIdx = idx;
-  const stage = STAGES[idx];
-
-  // Passer les actifs précédents en "completed"
-  document.querySelectorAll('.node.active').forEach(n => {
-    n.classList.remove('active');
-    n.classList.add('completed');
-  });
-  // Activer les nodes de l'étape courante
-  stage.nodes.forEach(nid => {
-    const el = getNodeEl(nid);
-    if (el) el.classList.add('active');
-  });
-
-  // Scroll the active node into the canvas viewport if needed
-  const firstActive = getNodeEl(stage.nodes[0]);
-  if (firstActive) {
-    const wrap = document.getElementById('cwrap');
-    const left = parseFloat(firstActive.style.left);
-    const target = Math.max(0, left - wrap.clientWidth/2 + 110);
-    wrap.scrollTo({ left: target, behavior: 'smooth' });
-  }
-
-  setStatus(
-    `ÉTAPE ${idx+1} / ${STAGES.length}`,
-    stage.label,
-    null,
-    Math.round(((idx+1) / STAGES.length) * 100)
-  );
-
-  // Après un temps de "lecture", animer les edges vers l'étape suivante
-  const stageDelay = 1100 / DEMO.speed;
-  const t = setTimeout(() => {
-    if (!DEMO.playing) return;
-    if (idx === STAGES.length - 1) {
-      playStage(idx + 1);
-      return;
-    }
-    const next = STAGES[idx+1];
-    const edges = EDGES.filter(([a,b,opts]) =>
-      !(opts && opts.dashed) &&
-      stage.nodes.includes(a) &&
-      next.nodes.includes(b)
-    );
-    if (edges.length === 0) {
-      playStage(idx + 1);
-      return;
-    }
-    let done = 0;
-    const total = edges.length;
-    const dur = 700 / DEMO.speed;
-    edges.forEach(([a,b]) => {
-      const path = EDGE_PATHS[`${a}-${b}`];
-      if (!path) {
-        done++;
-        if (done === total) playStage(idx + 1);
-        return;
-      }
-      animateDot(path, dur, () => {
-        done++;
-        if (done === total && DEMO.playing) playStage(idx + 1);
-      });
+  DEMO.stageIdx=idx; const stage=STAGES[idx];
+  document.querySelectorAll('.node.active').forEach(n=>{n.classList.remove('active');n.classList.add('completed');});
+  stage.nodes.forEach(nid=>{const el=getNodeEl(nid);if(el)el.classList.add('active');});
+  const fa=getNodeEl(stage.nodes[0]);
+  if(fa){const wrap=document.getElementById('cwrap');wrap.scrollTo({left:Math.max(0,parseFloat(fa.style.left)-wrap.clientWidth/2+110),behavior:'smooth'});}
+  setStatus(`ÉTAPE ${idx+1} / ${STAGES.length}`,stage.label,null,Math.round(((idx+1)/STAGES.length)*100));
+  const t=setTimeout(()=>{
+    if(!DEMO.playing) return;
+    if(idx===STAGES.length-1){playStage(idx+1);return;}
+    const next=STAGES[idx+1];
+    const edges=EDGES.filter(([a,b,opts])=>!(opts&&opts.dashed)&&stage.nodes.includes(a)&&next.nodes.includes(b));
+    if(!edges.length){playStage(idx+1);return;}
+    let done=0; const total=edges.length; const dur=700/DEMO.speed;
+    edges.forEach(([a,b])=>{
+      const path=EDGE_PATHS[`${a}-${b}`];
+      if(!path){done++;if(done===total)playStage(idx+1);return;}
+      animateDot(path,dur,()=>{done++;if(done===total&&DEMO.playing)playStage(idx+1);});
     });
-  }, stageDelay);
+  },1100/DEMO.speed);
   DEMO.timers.push(t);
 }
+function startDemo(){resetDemo();DEMO.playing=true;document.getElementById('btn-play').textContent='⏸ Pause';playStage(0);}
+function pauseDemo(){DEMO.playing=false;clearAnimations();document.getElementById('btn-play').textContent='▶ Reprendre';}
+function resumeDemo(){if(DEMO.stageIdx<0){startDemo();return;}DEMO.playing=true;document.getElementById('btn-play').textContent='⏸ Pause';playStage(DEMO.stageIdx+1);}
 
-function startDemo() {
-  resetDemo();
-  DEMO.playing = true;
-  document.getElementById('btn-play').textContent = '⏸ Pause';
-  playStage(0);
-}
-function pauseDemo() {
-  DEMO.playing = false;
-  clearAnimations();
-  document.getElementById('btn-play').textContent = '▶ Reprendre';
-}
-function resumeDemo() {
-  if (DEMO.stageIdx < 0) { startDemo(); return; }
-  DEMO.playing = true;
-  document.getElementById('btn-play').textContent = '⏸ Pause';
-  playStage(DEMO.stageIdx + 1);
-}
-
-document.getElementById('btn-play').addEventListener('click', () => {
-  if (DEMO.playing) pauseDemo();
-  else if (DEMO.stageIdx >= 0 && DEMO.stageIdx < STAGES.length - 1) resumeDemo();
+document.getElementById('btn-play').addEventListener('click',()=>{
+  if(DEMO.playing) pauseDemo();
+  else if(DEMO.stageIdx>=0&&DEMO.stageIdx<STAGES.length-1) resumeDemo();
   else startDemo();
 });
-document.getElementById('btn-reset').addEventListener('click', resetDemo);
-document.querySelectorAll('.demo-speed button').forEach(b => {
-  b.addEventListener('click', () => {
-    document.querySelectorAll('.demo-speed button').forEach(x => x.classList.remove('on'));
-    b.classList.add('on');
-    DEMO.speed = parseFloat(b.dataset.speed);
+document.getElementById('btn-reset').addEventListener('click',resetDemo);
+document.querySelectorAll('.demo-speed button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.demo-speed button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); DEMO.speed=parseFloat(b.dataset.speed);
   });
 });
 
-/* ──────────────────────────────────────────────────────
-   PAN — drag du canvas pour naviguer
-   ────────────────────────────────────────────────────── */
-(function enablePan(){
-  const wrap = document.getElementById('cwrap');
-  let down = false, sx = 0, sy = 0, sl = 0, st = 0;
-  wrap.addEventListener('mousedown', e => {
-    // ignore clicks on nodes / stickies
-    if (e.target.closest('.node, .sticky, .zone-label')) return;
-    down = true; sx = e.clientX; sy = e.clientY;
-    sl = wrap.scrollLeft; st = wrap.scrollTop;
-    wrap.classList.add('grabbing');
+/* PAN */
+(function(){
+  const wrap=document.getElementById('cwrap');
+  let down=false,sx=0,sy=0,sl=0,st=0;
+  wrap.addEventListener('mousedown',e=>{
+    if(e.target.closest('.node,.sticky,.zone-label')) return;
+    down=true;sx=e.clientX;sy=e.clientY;sl=wrap.scrollLeft;st=wrap.scrollTop;wrap.classList.add('grabbing');
   });
-  window.addEventListener('mousemove', e => {
-    if (!down) return;
-    wrap.scrollLeft = sl - (e.clientX - sx);
-    wrap.scrollTop  = st - (e.clientY - sy);
-  });
-  window.addEventListener('mouseup', () => {
-    down = false;
-    wrap.classList.remove('grabbing');
-  });
-  // shift+wheel = horizontal scroll already native; add wheel→horizontal when no shift on x-overflow
-  wrap.addEventListener('wheel', e => {
-    if (e.shiftKey) {
-      // native horizontal already
-    } else if (Math.abs(e.deltaX) < 1 && Math.abs(e.deltaY) > 1) {
-      // keep vertical scroll
-    }
-  }, { passive: true });
+  window.addEventListener('mousemove',e=>{if(!down)return;wrap.scrollLeft=sl-(e.clientX-sx);wrap.scrollTop=st-(e.clientY-sy);});
+  window.addEventListener('mouseup',()=>{down=false;wrap.classList.remove('grabbing');});
 })();
 </script>
 </body>
