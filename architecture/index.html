@@ -342,6 +342,117 @@
   .footnote { text-align: center; font-size: 12px; color: var(--muted); padding: 24px 0 0; }
   .footnote strong { color: var(--ink-soft); }
 
+  /* ── ARC GALLERY HERO ────────────────────────────────── */
+  .arc-hero {
+    position: relative; overflow: hidden;
+    background: linear-gradient(180deg, #0f172a 0%, #1e293b 55%, #f8f9fb 100%);
+    min-height: 100vh; display: flex; flex-direction: column;
+  }
+  .arc-container {
+    position: relative; width: 100%; flex-shrink: 0;
+  }
+  .arc-pivot {
+    position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
+  }
+  .arc-card {
+    position: absolute;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.35);
+    border: 2px solid rgba(255,255,255,0.12);
+    background: #1e293b;
+    opacity: 0;
+    transition: transform .3s ease, box-shadow .3s ease;
+    cursor: pointer;
+  }
+  .arc-card:hover {
+    box-shadow: 0 16px 48px rgba(255,109,90,0.4);
+    border-color: rgba(255,109,90,0.5);
+    z-index: 20 !important;
+  }
+  .arc-card img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    pointer-events: none; user-select: none;
+  }
+  .arc-card-label {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: linear-gradient(transparent, rgba(0,0,0,0.75));
+    color: white; font-size: 9px; font-weight: 700;
+    letter-spacing: 0.8px; text-transform: uppercase;
+    padding: 16px 8px 8px; text-align: center;
+    opacity: 0; transition: opacity .2s;
+  }
+  .arc-card:hover .arc-card-label { opacity: 1; }
+
+  @keyframes arc-fade-in-up {
+    from { opacity: 0; transform: translate(var(--tx), calc(var(--ty) + 40px)); }
+    to   { opacity: 1; transform: translate(var(--tx), var(--ty)); }
+  }
+  .arc-card.visible {
+    animation: arc-fade-in-up 0.7s ease-out forwards;
+  }
+
+  .arc-content {
+    position: relative; z-index: 10;
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    padding: 0 24px 60px;
+  }
+  .arc-content-inner {
+    text-align: center; max-width: 720px;
+    opacity: 0; transform: translateY(16px);
+    transition: opacity .8s ease, transform .8s ease;
+  }
+  .arc-content-inner.visible { opacity: 1; transform: translateY(0); }
+  .arc-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,109,90,0.15); border: 1px solid rgba(255,109,90,0.3);
+    color: #ff6d5a; font-size: 11px; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; padding: 6px 14px; border-radius: 20px; margin-bottom: 20px;
+  }
+  .arc-badge::before { content: ''; width: 6px; height: 6px; background: #ff6d5a; border-radius: 50%; }
+  .arc-title {
+    font-size: clamp(28px, 5vw, 56px); font-weight: 900;
+    color: white; line-height: 1.1; letter-spacing: -1.5px; margin-bottom: 18px;
+  }
+  .arc-title span { color: #ff6d5a; }
+  .arc-subtitle {
+    font-size: clamp(14px, 2vw, 17px); color: #94a3b8;
+    line-height: 1.7; margin-bottom: 36px; max-width: 560px; margin-left: auto; margin-right: auto;
+  }
+  .arc-stats {
+    display: flex; justify-content: center; gap: 32px; flex-wrap: wrap;
+    margin-bottom: 36px; padding: 20px 28px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px; backdrop-filter: blur(8px);
+  }
+  .arc-stat-item { text-align: center; }
+  .arc-stat-value { font-size: 26px; font-weight: 900; color: white; letter-spacing: -1px; line-height: 1; }
+  .arc-stat-label { font-size: 11px; color: #64748b; margin-top: 4px; letter-spacing: 0.5px; }
+  .arc-actions { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+  .arc-btn-primary {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #ff6d5a; color: white; padding: 14px 26px; border-radius: 12px;
+    font-size: 14px; font-weight: 700; text-decoration: none; border: none; cursor: pointer;
+    font-family: inherit; transition: background .15s, transform .15s;
+  }
+  .arc-btn-primary:hover { background: #e55240; transform: translateY(-2px); }
+  .arc-btn-secondary {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.08); color: white; padding: 14px 26px;
+    border-radius: 12px; font-size: 14px; font-weight: 600; text-decoration: none;
+    border: 1.5px solid rgba(255,255,255,0.15); cursor: pointer; font-family: inherit;
+    transition: background .15s, transform .15s;
+  }
+  .arc-btn-secondary:hover { background: rgba(255,255,255,0.14); transform: translateY(-2px); }
+  .arc-scroll-hint {
+    position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    color: #475569; font-size: 11px; letter-spacing: 1px; text-transform: uppercase;
+    animation: bounce 2s ease-in-out infinite;
+  }
+  @keyframes bounce { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(6px)} }
+  .arc-scroll-arrow { width: 20px; height: 20px; border-right: 2px solid #475569; border-bottom: 2px solid #475569; transform: rotate(45deg); }
+
   @media (max-width: 900px) {
     .pillars, .kpis, .security-grid, .timeline-layout { grid-template-columns: 1fr; }
     .integrations-grid { grid-template-columns: repeat(3, 1fr); }
@@ -373,6 +484,49 @@
     <a href="#section-contact" class="nav-cta">Démarrer →</a>
   </div>
 </nav>
+
+<!-- ARC GALLERY HERO -->
+<section class="arc-hero" id="arc-hero">
+  <div class="arc-container" id="arc-container"></div>
+  <div class="arc-content">
+    <div class="arc-content-inner" id="arc-content-inner">
+      <div class="arc-badge">Agent IA · Copropriété · Comptabilité</div>
+      <h1 class="arc-title">
+        L'audit comptable de votre<br><span>copropriété, automatisé par IA</span>
+      </h1>
+      <p class="arc-subtitle">
+        FB GESTION 77 confie chaque mois l'audit de la SDC Le Vert Galant à un agent autonome.
+        7 contrôles Claude AI, un rapport professionnel, zéro intervention humaine.
+      </p>
+      <div class="arc-stats">
+        <div class="arc-stat-item">
+          <div class="arc-stat-value">−97%</div>
+          <div class="arc-stat-label">Temps d'audit</div>
+        </div>
+        <div class="arc-stat-item">
+          <div class="arc-stat-value">50k€</div>
+          <div class="arc-stat-label">Anomalies détectées</div>
+        </div>
+        <div class="arc-stat-item">
+          <div class="arc-stat-value">13×</div>
+          <div class="arc-stat-label">Audits par an</div>
+        </div>
+        <div class="arc-stat-item">
+          <div class="arc-stat-value">~0,20€</div>
+          <div class="arc-stat-label">Coût par audit</div>
+        </div>
+      </div>
+      <div class="arc-actions">
+        <a href="#section-contact" class="arc-btn-primary">Démarrer le projet →</a>
+        <a href="#section-solution" class="arc-btn-secondary">Découvrir la solution</a>
+      </div>
+    </div>
+  </div>
+  <div class="arc-scroll-hint">
+    <span>Défiler</span>
+    <div class="arc-scroll-arrow"></div>
+  </div>
+</section>
 
 <div class="page">
 
@@ -1022,6 +1176,104 @@ document.querySelectorAll('.demo-speed button').forEach(b=>{
     b.classList.add('on'); DEMO.speed=parseFloat(b.dataset.speed);
   });
 });
+
+/* ARC GALLERY HERO */
+(function(){
+  const ARC_IMAGES = [
+    { src:'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=400&fit=crop', label:'Copropriété' },
+    { src:'https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=400&fit=crop', label:'Comptabilité' },
+    { src:'https://images.unsplash.com/photo-1486325212027-8081e485255e?w=400&fit=crop', label:'Immeuble' },
+    { src:'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=400&fit=crop', label:'Documents' },
+    { src:'https://images.unsplash.com/photo-1460472178825-e5240623afd5?w=400&fit=crop', label:'Résidence' },
+    { src:'https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=400&fit=crop', label:'Gestion' },
+    { src:'https://images.unsplash.com/photo-1554224154-26032ffc0d07?w=400&fit=crop', label:'Finances' },
+    { src:'https://images.unsplash.com/photo-1551836022-deb4988cc6c0?w=400&fit=crop', label:'Syndic' },
+    { src:'https://images.unsplash.com/photo-1516455590571-18256e5bb9ff?w=400&fit=crop', label:'Audit' },
+    { src:'https://images.unsplash.com/photo-1573164713347-df5a951a91d9?w=400&fit=crop', label:'Intelligence IA' },
+    { src:'https://images.unsplash.com/photo-1568667256549-094345857637?w=400&fit=crop', label:'Rapports' },
+    { src:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&fit=crop', label:'Expert-comptable' },
+  ];
+
+  const START_ANGLE = 25;
+  const END_ANGLE   = 155;
+
+  function getParams() {
+    const w = window.innerWidth;
+    if (w < 640)  return { radius: 240, cardSize: 72,  containerH: 290 };
+    if (w < 1024) return { radius: 340, cardSize: 92,  containerH: 400 };
+    return               { radius: 460, cardSize: 115, containerH: 530 };
+  }
+
+  function buildArc() {
+    const container = document.getElementById('arc-container');
+    if (!container) return;
+    container.innerHTML = '';
+
+    const { radius, cardSize, containerH } = getParams();
+    container.style.height = containerH + 'px';
+
+    const pivot = document.createElement('div');
+    pivot.style.cssText = `position:absolute;left:50%;bottom:0;transform:translateX(-50%);`;
+
+    const count = ARC_IMAGES.length;
+    const step  = (END_ANGLE - START_ANGLE) / (count - 1);
+
+    ARC_IMAGES.forEach(({ src, label }, i) => {
+      const angle    = START_ANGLE + step * i;
+      const rad      = (angle * Math.PI) / 180;
+      const x        = Math.cos(rad) * radius;
+      const y        = Math.sin(rad) * radius;
+      const tx       = `calc(-50% + ${x}px)`;
+      const ty       = `-${y}px`;
+      const tiltDeg  = (angle - 90) * 0.18;
+
+      const card = document.createElement('div');
+      card.className = 'arc-card';
+      card.style.cssText = `
+        width:${cardSize}px; height:${cardSize}px;
+        position:absolute;
+        left:0; bottom:0;
+        --tx:${tx}; --ty:${ty};
+        transform:translate(${tx},${ty}) rotate(${tiltDeg}deg);
+        z-index:${count - i};
+        animation-delay:${i * 80}ms;
+      `;
+
+      const img = document.createElement('img');
+      img.src = src;
+      img.alt = label;
+      img.draggable = false;
+      img.onerror = () => { img.src = `https://placehold.co/400x400/1e293b/94a3b8?text=${encodeURIComponent(label)}`; };
+
+      const lbl = document.createElement('div');
+      lbl.className = 'arc-card-label';
+      lbl.textContent = label;
+
+      card.appendChild(img);
+      card.appendChild(lbl);
+      pivot.appendChild(card);
+
+      // Trigger animation after a tick
+      setTimeout(() => card.classList.add('visible'), 50 + i * 80);
+    });
+
+    container.appendChild(pivot);
+
+    // Reveal text content
+    setTimeout(() => {
+      const content = document.getElementById('arc-content-inner');
+      if (content) content.classList.add('visible');
+    }, ARC_IMAGES.length * 80 + 300);
+  }
+
+  buildArc();
+
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(buildArc, 120);
+  });
+})();
 
 /* PAN */
 (function(){
