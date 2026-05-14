@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Agent Audit Comptable — Cartographie N8N</title>
+<style>
+  :root {
+    --bg: #fafaf7;
+    --canvas: #f4f4ef;
+    --canvas-dot: #d4d4d0;
+    --ink: #0f172a;
+    --ink-soft: #475569;
+    --muted: #94a3b8;
+    --line: #b8b8b3;
+    --line-strong: #71717a;
+    --card: #ffffff;
+    --border: #d4d4d4;
+    --shadow: 0 1px 2px rgba(0,0,0,0.06), 0 2px 8px rgba(0,0,0,0.04);
+    --shadow-hover: 0 2px 4px rgba(0,0,0,0.08), 0 8px 24px rgba(0,0,0,0.08);
+    --n8n: #ff6d5a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); color: var(--ink); }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    padding: 24px 28px 60px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  /* ── HEADER ────────────────────────── */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-logo {
+    width: 36px; height: 36px;
+    background: var(--n8n);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-weight: 800; font-size: 16px;
+    letter-spacing: -0.5px;
+  }
+  .brand h1 { font-size: 18px; font-weight: 700; color: var(--ink); }
+  .brand .sub { font-size: 12px; color: var(--ink-soft); margin-top: 2px; }
+
+  .meta-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 5px 12px;
+    font-size: 11px;
+    color: var(--ink-soft);
+    font-weight: 500;
+  }
+  .chip strong { color: var(--ink); font-weight: 700; }
+
+  /* ── WORKFLOW PANEL ────────────────── */
+  .wf-panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow);
+  }
+  .wf-bar {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border);
+    background: #fcfcfa;
+  }
+  .wf-tag {
+    background: var(--n8n);
+    color: white;
+    font-weight: 800;
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 5px;
+    letter-spacing: 0.5px;
+  }
+  .wf-bar h2 { font-size: 14px; font-weight: 700; color: var(--ink); }
+  .wf-bar .wf-sub { font-size: 11px; color: var(--ink-soft); margin-left: 4px; }
+  .wf-bar .wf-spacer { flex: 1; }
+  .wf-bar .wf-stat {
+    font-size: 11px; color: var(--muted);
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .wf-bar .wf-stat::before {
+    content: ''; width: 6px; height: 6px;
+    border-radius: 50%; background: #22c55e;
+  }
+  .wf-hint {
+    font-size: 11px; color: var(--muted);
+    padding: 6px 18px 0;
+  }
+  .wf-hint kbd {
+    background: #e5e5e0;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 10px;
+    font-family: ui-monospace, monospace;
+    color: var(--ink-soft);
+  }
+
+  .canvas-wrap {
+    position: relative;
+    overflow: auto;
+    background:
+      radial-gradient(circle, var(--canvas-dot) 1px, transparent 1.2px);
+    background-size: 18px 18px;
+    background-color: var(--canvas);
+    cursor: grab;
+  }
+  .canvas-wrap.grabbing { cursor: grabbing; }
+  .canvas {
+    position: relative;
+  }
+  .canvas svg.edges {
+    position: absolute; top: 0; left: 0;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .edge {
+    fill: none;
+    stroke: var(--line-strong);
+    stroke-width: 1.6;
+  }
+  .edge.dashed {
+    stroke-dasharray: 5 4;
+    stroke: #c2410c;
+    stroke-width: 1.4;
+    opacity: 0.7;
+  }
+  .edge-arrow { fill: var(--line-strong); }
+  .edge-arrow-err { fill: #c2410c; }
+
+  /* ── NODE ───────────────────────────── */
+  .node {
+    position: absolute;
+    width: 220px;
+    background: var(--card);
+    border: 1px solid #d4d4d4;
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: stretch;
+    overflow: hidden;
+    transition: box-shadow .15s, transform .15s, border-color .15s;
+    cursor: default;
+  }
+  .node:hover {
+    box-shadow: var(--shadow-hover);
+    border-color: var(--n8n);
+    transform: translateY(-1px);
+    z-index: 5;
+  }
+  .node .icon {
+    width: 46px;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: white;
+    font-weight: 800;
+    font-size: 14px;
+    border-right: 1px solid rgba(0,0,0,0.06);
+  }
+  .node .body {
+    padding: 8px 10px 9px;
+    flex: 1;
+    min-width: 0;
+  }
+  .node .label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .node .desc {
+    font-size: 10.5px;
+    color: var(--ink-soft);
+    margin-top: 2px;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .node::before, .node::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--card);
+    border: 1.5px solid var(--line-strong);
+    transform: translateY(-50%);
+    z-index: 2;
+  }
+  .node::before { left: -6px; }
+  .node::after  { right: -6px; }
+  .node.no-in::before  { display: none; }
+  .node.no-out::after  { display: none; }
+
+  /* node app colors */
+  .icon-schedule { background: #14b8a6; }
+  .icon-webhook  { background: #0ea5e9; }
+  .icon-switch   { background: #0f172a; }
+  .icon-if       { background: #ec4899; }
+  .icon-set      { background: #475569; }
+  .icon-code     { background: #f97316; }
+  .icon-loop     { background: #6366f1; }
+  .icon-merge    { background: #64748b; }
+  .icon-exec     { background: #1d4ed8; }
+  .icon-sp       { background: #0078d4; }
+  .icon-gmail    { background: #ea4335; }
+  .icon-http     { background: #8b5cf6; }
+  .icon-claude   { background: #d97757; }
+  .icon-airtable { background: #f59e0b; }
+  .icon-error    { background: #ef4444; }
+  .icon-trigger  { background: #b91c1c; }
+  .icon-output   { background: #16a34a; }
+  .icon-wait     { background: #0891b2; }
+
+  /* ── ZONE GROUPS ─────────────────────── */
+  .zone {
+    position: absolute;
+    border: 1.5px dashed transparent;
+    border-radius: 14px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .zone-label {
+    position: absolute;
+    top: 10px; left: 16px;
+    padding: 4px 10px;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    border-radius: 4px;
+    background: white;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .zone-num {
+    display: inline-block;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    margin-right: 6px;
+    font-size: 10px;
+    line-height: 18px;
+    text-align: center;
+    color: white;
+    vertical-align: -3px;
+  }
+
+  /* sticky note */
+  .sticky {
+    position: absolute;
+    background: #fef9c3;
+    border: 1px solid #fde047;
+    border-radius: 4px;
+    padding: 7px 10px;
+    font-size: 10.5px;
+    color: #713f12;
+    box-shadow: var(--shadow);
+    max-width: 210px;
+    line-height: 1.4;
+    z-index: 4;
+  }
+  .sticky strong { color: #422006; }
+  .sticky.cyan { background: #cffafe; border-color: #67e8f9; color: #155e75; }
+  .sticky.cyan strong { color: #0e7490; }
+
+  /* ── LEGEND ──────────────────────────── */
+  .legend {
+    margin-top: 28px;
+    padding: 20px 24px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+  }
+  .legend h3 {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--ink-soft);
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .legend-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 10px 18px;
+  }
+  .legend-item {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+  .legend-swatch {
+    width: 22px; height: 22px;
+    border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-weight: 800;
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+
+  .footnote {
+    margin-top: 22px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .footnote strong { color: var(--ink-soft); }
+
+  /* ── HERO / RÉSUMÉ EXÉCUTIF ─────────── */
+  .hero {
+    background: linear-gradient(180deg, #ffffff 0%, #fafaf7 100%);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 36px 40px 32px;
+    margin-bottom: 28px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #ef4444 0%, #f59e0b 25%, #d97757 50%, #1d4ed8 75%, #16a34a 100%);
+  }
+  .hero-eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--n8n);
+    margin-bottom: 10px;
+  }
+  .hero h2 {
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--ink);
+    letter-spacing: -0.5px;
+    max-width: 920px;
+    margin-bottom: 14px;
+  }
+  .hero h2 .accent { color: var(--n8n); }
+  .hero-lede {
+    font-size: 15px;
+    color: var(--ink-soft);
+    max-width: 780px;
+    line-height: 1.55;
+    margin-bottom: 32px;
+  }
+
+  /* 3-pillar grid */
+  .pillars {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 36px;
+  }
+  .pillar {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px 22px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .pillar::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+  }
+  .pillar.problem::before  { background: #ef4444; }
+  .pillar.solution::before { background: #1d4ed8; }
+  .pillar.gains::before    { background: #16a34a; }
+  .pillar-label {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .pillar.problem  .pillar-label { color: #ef4444; }
+  .pillar.solution .pillar-label { color: #1d4ed8; }
+  .pillar.gains    .pillar-label { color: #16a34a; }
+  .pillar h3 {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--ink);
+    margin-bottom: 12px;
+  }
+  .pillar ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .pillar ul li {
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    line-height: 1.45;
+    padding-left: 16px;
+    position: relative;
+  }
+  .pillar ul li::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 7px;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+  }
+  .pillar.problem  ul li::before { background: #ef4444; }
+  .pillar.solution ul li::before { background: #1d4ed8; }
+  .pillar.gains    ul li::before { background: #16a34a; }
+
+  /* simplified 5-step pipeline */
+  .pipeline-mini {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0;
+    align-items: center;
+    margin-bottom: 32px;
+    position: relative;
+  }
+  .pm-step {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 14px;
+    text-align: center;
+    position: relative;
+    z-index: 2;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .pm-step:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-hover);
+  }
+  .pm-step:not(:last-child) {
+    margin-right: 18px;
+  }
+  .pm-step:not(:last-child)::after {
+    content: '→';
+    position: absolute;
+    right: -16px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 18px;
+    font-weight: 600;
+    z-index: 3;
+  }
+  .pm-num {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    color: white;
+    font-weight: 800;
+    font-size: 13px;
+    display: inline-flex; align-items: center; justify-content: center;
+    margin-bottom: 10px;
+  }
+  .pm-step:nth-child(1) .pm-num { background: #ef4444; }
+  .pm-step:nth-child(2) .pm-num { background: #1d4ed8; }
+  .pm-step:nth-child(3) .pm-num { background: #d97757; }
+  .pm-step:nth-child(4) .pm-num { background: #7c3aed; }
+  .pm-step:nth-child(5) .pm-num { background: #16a34a; }
+  .pm-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .pm-sub {
+    font-size: 11px;
+    color: var(--ink-soft);
+    line-height: 1.4;
+  }
+
+  /* KPI cards */
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  .kpi {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    position: relative;
+  }
+  .kpi-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .kpi-value {
+    font-size: 30px;
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1;
+    letter-spacing: -1px;
+  }
+  .kpi-value .unit {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    margin-left: 2px;
+  }
+  .kpi-delta {
+    font-size: 11px;
+    font-weight: 700;
+    margin-top: 8px;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .kpi-delta.up   { color: #16a34a; }
+  .kpi-delta.down { color: #ef4444; }
+  .kpi-foot {
+    font-size: 11px;
+    color: var(--ink-soft);
+    margin-top: 6px;
+  }
+
+  /* Before/After comparison */
+  .compare {
+    display: grid;
+    grid-template-columns: 1fr 60px 1fr;
+    gap: 0;
+    align-items: stretch;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+  .compare-side {
+    padding: 20px 24px;
+  }
+  .compare-side.before { background: #fef2f2; }
+  .compare-side.after  { background: #f0fdf4; }
+  .compare-label {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .compare-side.before .compare-label { color: #b91c1c; }
+  .compare-side.after  .compare-label { color: #15803d; }
+  .compare-arrow {
+    display: flex; align-items: center; justify-content: center;
+    background: var(--n8n);
+    color: white;
+    font-size: 22px;
+    font-weight: 800;
+  }
+  .compare ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .compare ul li {
+    font-size: 12.5px;
+    color: var(--ink);
+    line-height: 1.45;
+  }
+  .compare ul li strong {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+  }
+  .compare-side.before ul li strong { color: #b91c1c; }
+  .compare-side.after  ul li strong { color: #15803d; }
+
+  /* CTA */
+  .hero-cta {
+    margin-top: 28px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-top: 22px;
+    border-top: 1px dashed var(--border);
+  }
+  .hero-cta a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--ink);
+    color: white;
+    padding: 11px 18px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    transition: background .15s, transform .15s;
+  }
+  .hero-cta a:hover {
+    background: var(--n8n);
+    transform: translateY(-1px);
+  }
+  .hero-cta .cta-hint {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* ── DEMO MODE ─────────────────────── */
+  .demo-bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 18px;
+    background: linear-gradient(180deg, #fff 0%, #faf9f6 100%);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    position: relative;
+  }
+  .demo-btn {
+    appearance: none;
+    background: var(--ink);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background .15s, transform .1s;
+  }
+  .demo-btn:hover { background: var(--n8n); transform: translateY(-1px); }
+  .demo-btn.secondary {
+    background: white; color: var(--ink-soft);
+    border: 1px solid var(--border);
+  }
+  .demo-btn.secondary:hover {
+    background: #fafaf7; color: var(--ink);
+    border-color: var(--n8n); transform: none;
+  }
+  .demo-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  .demo-speed {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--muted);
+    padding-left: 8px;
+    border-left: 1px solid var(--border);
+    margin-left: 4px;
+  }
+  .demo-speed span { margin-right: 6px; }
+  .demo-speed button {
+    appearance: none;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 4px 9px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--ink-soft);
+    transition: all .15s;
+  }
+  .demo-speed button:hover { border-color: var(--n8n); color: var(--ink); }
+  .demo-speed button.on {
+    background: var(--ink); color: white; border-color: var(--ink);
+  }
+
+  .demo-info {
+    flex: 1;
+    min-width: 260px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-left: 14px;
+    border-left: 1px solid var(--border);
+  }
+  .demo-info .step {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--n8n);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .demo-info .label {
+    font-size: 12.5px;
+    color: var(--ink);
+    font-weight: 500;
+    flex: 1;
+  }
+  .demo-info.idle .step { color: var(--muted); }
+  .demo-info.idle .label { color: var(--ink-soft); font-style: italic; }
+  .demo-info.done .step { color: #16a34a; }
+
+  .demo-progress {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 3px;
+    background: #ebebe5;
+  }
+  .demo-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ff6d5a, #d97757);
+    width: 0%;
+    transition: width .4s ease;
+  }
+
+  /* Active node — pulse glow */
+  .node.active {
+    border-color: var(--n8n) !important;
+    box-shadow:
+      0 0 0 3px rgba(255,109,90,0.28),
+      0 6px 22px rgba(255,109,90,0.4) !important;
+    z-index: 12;
+    animation: pulse-glow 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse-glow {
+    0%, 100% {
+      box-shadow:
+        0 0 0 3px rgba(255,109,90,0.28),
+        0 6px 22px rgba(255,109,90,0.4);
+    }
+    50% {
+      box-shadow:
+        0 0 0 7px rgba(255,109,90,0.14),
+        0 6px 28px rgba(255,109,90,0.55);
+    }
+  }
+
+  /* Completed node */
+  .node.completed {
+    border-color: #86efac !important;
+    background: #f7fef9 !important;
+  }
+  .node.completed .icon { opacity: 0.88; }
+
+  /* Travel dot in SVG */
+  .travel-dot {
+    fill: var(--n8n);
+    filter: drop-shadow(0 0 6px rgba(255,109,90,0.85));
+  }
+
+  /* Traversed edge */
+  .edge.traversed {
+    stroke: #86efac;
+    stroke-width: 1.8;
+  }
+</style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-logo">n8</div>
+      <div>
+        <h1>Agent Audit Comptable — Workflow n8n unifié</h1>
+        <div class="sub">SDC LE VERT GALANT VILLEPINTE · Immeuble N°027 · Syndic FB GESTION 77</div>
+      </div>
+    </div>
+    <div class="meta-chips">
+      <span class="chip">⚙️ <strong>n8n</strong> self-hosted</span>
+      <span class="chip">🤖 <strong>Claude</strong> Anthropic</span>
+      <span class="chip">☁️ <strong>SharePoint</strong> + VILOGI API</span>
+      <span class="chip">📅 v3.1 · Mai 2026</span>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════ -->
+  <!-- HERO / RÉSUMÉ EXÉCUTIF              -->
+  <!-- ═══════════════════════════════════ -->
+  <div class="hero">
+    <div class="hero-eyebrow">Cartographie technique · proposition</div>
+    <h2>Un <span class="accent">agent autonome</span> qui audite la comptabilité<br>de la copropriété chaque mois, sans intervention humaine.</h2>
+    <p class="hero-lede">
+      Un seul workflow n8n orchestre la collecte des documents comptables, déclenche 7 contrôles
+      d'audit par IA Claude, produit un rapport professionnel de 10 sections, puis l'archive
+      sur SharePoint et l'envoie à l'expert-comptable. Tous les mois. Tous les ans. Sans oubli.
+    </p>
+
+    <!-- 3 PILIERS -->
+    <div class="pillars">
+
+      <div class="pillar problem">
+        <div class="pillar-label">● Le problème</div>
+        <h3>L'audit manuel coûte cher et reste fragile</h3>
+        <ul>
+          <li>~8h/mois d'expert pour passer en revue 4 000+ écritures</li>
+          <li>Risque d'oubli sur des anomalies critiques (impact ~50 k€/an constaté en 2025)</li>
+          <li>Audit souvent trimestriel ou annuel — détection tardive</li>
+          <li>Pas de traçabilité homogène d'un mois sur l'autre</li>
+        </ul>
+      </div>
+
+      <div class="pillar solution">
+        <div class="pillar-label">● La solution</div>
+        <h3>Un workflow n8n + Claude AI, 100% automatique</h3>
+        <ul>
+          <li>Collecte directe SharePoint &amp; VILOGI (zéro saisie manuelle)</li>
+          <li>7 contrôles d'audit + 11 règles de détection appliquées par IA</li>
+          <li>Rapport pro 10 sections généré et archivé tout seul</li>
+          <li>Email automatique à l'expert-comptable + log de chaque exécution</li>
+        </ul>
+      </div>
+
+      <div class="pillar gains">
+        <div class="pillar-label">● Les gains</div>
+        <h3>Du temps gagné, des anomalies détectées, zéro risque oublié</h3>
+        <ul>
+          <li>De 8h à ~15 min par audit mensuel (−97 %)</li>
+          <li>De 4 audits/an à 12 + 1 annuel</li>
+          <li>19 anomalies pré-identifiées sur 2025 — ~50 k€ d'impact</li>
+          <li>Traçabilité 100 % : tout est archivé, daté, signé</li>
+        </ul>
+      </div>
+
+    </div>
+
+    <!-- PIPELINE SIMPLIFIÉ -->
+    <div class="pipeline-mini">
+      <div class="pm-step">
+        <div class="pm-num">1</div>
+        <div class="pm-title">Déclencheur</div>
+        <div class="pm-sub">Mensuel automatique<br>ou demande manuelle</div>
+      </div>
+      <div class="pm-step">
+        <div class="pm-num">2</div>
+        <div class="pm-title">Collecte</div>
+        <div class="pm-sub">SharePoint + VILOGI<br>fusion prioritaire</div>
+      </div>
+      <div class="pm-step">
+        <div class="pm-num">3</div>
+        <div class="pm-title">Audit IA</div>
+        <div class="pm-sub">7 contrôles Claude<br>+ 11 règles métier</div>
+      </div>
+      <div class="pm-step">
+        <div class="pm-num">4</div>
+        <div class="pm-title">Synthèse</div>
+        <div class="pm-sub">Rapport pro<br>10 sections (MD/HTML)</div>
+      </div>
+      <div class="pm-step">
+        <div class="pm-num">5</div>
+        <div class="pm-title">Diffusion</div>
+        <div class="pm-sub">Archive SharePoint<br>+ email expert</div>
+      </div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="kpis">
+      <div class="kpi">
+        <div class="kpi-label">Temps par audit</div>
+        <div class="kpi-value">15<span class="unit">min</span></div>
+        <div class="kpi-delta down">↓ 97 % vs 8h manuel</div>
+        <div class="kpi-foot">Déclenchement → email envoyé</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Coût opérationnel</div>
+        <div class="kpi-value">~0,20<span class="unit">€</span></div>
+        <div class="kpi-delta down">↓ vs ~400 € expert</div>
+        <div class="kpi-foot">8 appels Claude · API n8n</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Anomalies détectées</div>
+        <div class="kpi-value">19</div>
+        <div class="kpi-delta up">~50 k€ impact</div>
+        <div class="kpi-foot">Référence exercice 2025</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Fréquence d'audit</div>
+        <div class="kpi-value">13<span class="unit">×/an</span></div>
+        <div class="kpi-delta up">↑ 12 mensuels + 1 annuel</div>
+        <div class="kpi-foot">+ déclenchement manuel illimité</div>
+      </div>
+    </div>
+
+    <!-- BEFORE / AFTER -->
+    <div class="compare">
+      <div class="compare-side before">
+        <div class="compare-label">▲ Avant — Process manuel</div>
+        <ul>
+          <li>Temps expert · <strong>~8h / mois</strong></li>
+          <li>Coût annuel estimé · <strong>~4 800 €</strong></li>
+          <li>Fréquence réelle · <strong>2 à 4 audits / an</strong></li>
+          <li>Anomalies oubliées · <strong>fréquent</strong></li>
+          <li>Traçabilité · <strong>fichiers Excel dispersés</strong></li>
+        </ul>
+      </div>
+      <div class="compare-arrow">→</div>
+      <div class="compare-side after">
+        <div class="compare-label">▼ Après — Agent n8n + Claude</div>
+        <ul>
+          <li>Temps expert · <strong>~15 min de revue</strong></li>
+          <li>Coût annuel exécution · <strong>~30 €</strong></li>
+          <li>Fréquence · <strong>13 audits / an + à la demande</strong></li>
+          <li>Anomalies oubliées · <strong>0 — règles exhaustives</strong></li>
+          <li>Traçabilité · <strong>SharePoint daté + Airtable</strong></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="hero-cta">
+      <a href="#workflow-detail">Voir le détail technique →</a>
+      <span class="cta-hint">Workflow n8n complet · 6 zones · ~40 nodes · gestion d'erreurs incluse</span>
+    </div>
+  </div>
+
+
+  <!-- UNIFIED WORKFLOW -->
+  <div class="wf-panel" id="workflow-detail">
+    <div class="wf-bar">
+      <span class="wf-tag">WORKFLOW</span>
+      <h2>Pipeline complet — 1 → 5 — de la collecte à la diffusion</h2>
+      <span class="wf-sub">5 zones · ~40 nodes · exécution mensuelle &amp; annuelle</span>
+      <div class="wf-spacer"></div>
+      <span class="wf-stat">Active</span>
+    </div>
+    <div class="demo-bar">
+      <button class="demo-btn" id="btn-play">▶ Démarrer la démo</button>
+      <button class="demo-btn secondary" id="btn-reset">⟲ Reset</button>
+      <div class="demo-speed">
+        <span>Vitesse</span>
+        <button data-speed="0.5">0,5×</button>
+        <button data-speed="1" class="on">1×</button>
+        <button data-speed="2">2×</button>
+        <button data-speed="4">4×</button>
+      </div>
+      <div class="demo-info idle" id="demo-info">
+        <div class="step" id="demo-step">PRÊT</div>
+        <div class="label" id="demo-label">Cliquez sur ▶ pour lancer une démo guidée du pipeline</div>
+      </div>
+      <div class="demo-progress"><div class="demo-progress-fill" id="demo-fill"></div></div>
+    </div>
+    <div class="canvas-wrap" id="cwrap" style="height: 980px;">
+      <div class="canvas" id="cv-main" style="width: 4500px; height: 960px;"></div>
+    </div>
+  </div>
+
+  <!-- LEGEND -->
+  <div class="legend">
+    <h3>Légende des nodes n8n</h3>
+    <div class="legend-grid">
+      <div class="legend-item"><div class="legend-swatch icon-schedule">⏰</div> Schedule Trigger</div>
+      <div class="legend-item"><div class="legend-swatch icon-webhook">↯</div> Webhook</div>
+      <div class="legend-item"><div class="legend-swatch icon-switch">⤭</div> Switch / IF</div>
+      <div class="legend-item"><div class="legend-swatch icon-set">≡</div> Set</div>
+      <div class="legend-item"><div class="legend-swatch icon-code">{}</div> Code (JavaScript)</div>
+      <div class="legend-item"><div class="legend-swatch icon-loop">↻</div> Loop / SplitInBatches</div>
+      <div class="legend-item"><div class="legend-swatch icon-merge">◆</div> Merge</div>
+      <div class="legend-item"><div class="legend-swatch icon-sp">SP</div> SharePoint / MS Graph</div>
+      <div class="legend-item"><div class="legend-swatch icon-gmail">✉</div> Gmail</div>
+      <div class="legend-item"><div class="legend-swatch icon-http">⌬</div> HTTP Request</div>
+      <div class="legend-item"><div class="legend-swatch icon-claude">C</div> Claude AI (Anthropic)</div>
+      <div class="legend-item"><div class="legend-swatch icon-airtable">AT</div> Airtable / Sheets</div>
+      <div class="legend-item"><div class="legend-swatch icon-wait">⏸</div> Wait / Retry</div>
+      <div class="legend-item"><div class="legend-swatch icon-error">⚠</div> Error Trigger</div>
+      <div class="legend-item"><div class="legend-swatch icon-output">→</div> End / Return</div>
+    </div>
+  </div>
+
+  <div class="footnote">
+    <strong>Pipeline unifié</strong> — 5 zones fonctionnelles · 7 contrôles Claude en parallèle · gestion d'erreurs non-bloquante
+  </div>
+
+<script>
+/* ──────────────────────────────────────────────────────
+   ICON GLYPHS
+   ────────────────────────────────────────────────────── */
+const ICONS = {
+  schedule:'⏰', webhook:'↯', switch:'⤭', if:'?', set:'≡',
+  code:'{}', loop:'↻', merge:'◆', exec:'▷', sp:'SP',
+  gmail:'✉', http:'⌬', claude:'C', airtable:'AT',
+  error:'⚠', trigger:'▶', output:'→', wait:'⏸'
+};
+
+const NODE_W = 220, NODE_H = 56;
+
+/* ──────────────────────────────────────────────────────
+   ZONES — fonds de couleur derrière les nodes
+   ────────────────────────────────────────────────────── */
+const ZONES = [
+  { x:20,   y:30,  w:240,  h:340, num:'1', label:'Déclencheurs',          bg:'#fef2f2', border:'#fecaca', numBg:'#ef4444' },
+  { x:280,  y:30,  w:480,  h:340, num:'2', label:'Initialisation',        bg:'#f8fafc', border:'#cbd5e1', numBg:'#475569' },
+  { x:780,  y:30,  w:1500, h:520, num:'3', label:'Collecte des données',  bg:'#eff6ff', border:'#bfdbfe', numBg:'#1d4ed8' },
+  { x:2300, y:30,  w:1180, h:620, num:'4', label:'Analyse & synthèse',    bg:'#faf5ff', border:'#e9d5ff', numBg:'#7c3aed' },
+  { x:3500, y:30,  w:980,  h:520, num:'5', label:'Archivage & diffusion', bg:'#f0fdf4', border:'#bbf7d0', numBg:'#16a34a' },
+  { x:20,   y:680, w:1500, h:260, num:'6', label:'Gestion des erreurs',   bg:'#fff7ed', border:'#fed7aa', numBg:'#c2410c' },
+];
+
+/* ──────────────────────────────────────────────────────
+   NODES — disposés en flux gauche → droite
+   ────────────────────────────────────────────────────── */
+const NODES = [
+  /* ── 1 · TRIGGERS ────────────────────────────── */
+  { id:'t_month', x:40,   y:90,  app:'schedule', label:'Schedule mensuel', desc:'Cron · 1er du mois 06:00',  noIn:true },
+  { id:'t_year',  x:40,   y:190, app:'schedule', label:'Schedule annuel',  desc:'Cron · 5 janvier 06:00',     noIn:true },
+  { id:'t_hook',  x:40,   y:290, app:'webhook',  label:'Webhook manuel',   desc:'POST /audit/run',            noIn:true },
+
+  /* ── 2 · INIT ────────────────────────────────── */
+  { id:'sw_type', x:300,  y:190, app:'switch',   label:'Switch — type',    desc:'mensuel · annuel · rapide' },
+  { id:'set_var', x:540,  y:190, app:'set',      label:'Set variables',    desc:'immeuble 027 · période · mode' },
+
+  /* ── 3 · COLLECTE (2 branches) ──────────────── */
+  /* Branche A — SharePoint */
+  { id:'sp_list', x:800,  y:100, app:'sp',       label:'SharePoint List',    desc:'GET /Documents_Comptables' },
+  { id:'loop',    x:1040, y:100, app:'loop',     label:'Loop items',         desc:'SplitInBatches · 1 à 1' },
+  { id:'sp_dl',   x:1280, y:100, app:'sp',       label:'SharePoint Download', desc:'binary → buffer' },
+  { id:'code_ex', x:1520, y:100, app:'code',     label:'Code — Extract',     desc:'détection type + texte' },
+
+  /* Branche B — VILOGI */
+  { id:'http_au', x:800,  y:380, app:'http',     label:'HTTP — Auth VILOGI', desc:'POST /auth · Bearer token' },
+  { id:'http_gl', x:1040, y:380, app:'http',     label:'HTTP — Grand Livre', desc:'GET /immeuble/027/grand-livre' },
+  { id:'http_ba', x:1280, y:380, app:'http',     label:'HTTP — Balance',     desc:'GET /immeuble/027/balance' },
+  { id:'http_de', x:1520, y:380, app:'http',     label:'HTTP — Dépenses+',   desc:'/depenses /impayes /banque' },
+
+  /* Fusion */
+  { id:'merge_s', x:1780, y:240, app:'merge',    label:'Merge sources',      desc:'priorité SharePoint > VILOGI' },
+  { id:'code_vf', x:2030, y:240, app:'code',     label:'Code — Vérif',       desc:'complétude · manquants' },
+
+  /* ── 4 · ANALYSE ─────────────────────────────── */
+  { id:'set_pr',  x:2320, y:330, app:'set',      label:'Set — Prompts',      desc:'prépare 7 contextes Claude' },
+
+  { id:'c1', x:2560, y:80,  app:'claude', label:'Claude C1 — Équilibre',     desc:'Débit = Crédit · sens cptes' },
+  { id:'c2', x:2560, y:160, app:'claude', label:'Claude C2 — Fonds travaux', desc:'art. 14-2 ALUR · seuil 5%' },
+  { id:'c3', x:2560, y:240, app:'claude', label:'Claude C3 — Factures',      desc:'TNM · VEOLIA · EDF · ASC.' },
+  { id:'c4', x:2560, y:320, app:'claude', label:'Claude C4 — 11 règles',     desc:'R1…R11 détection auto' },
+  { id:'c5', x:2560, y:400, app:'claude', label:'Claude C5 — Banque',        desc:'GL 51200000 vs Soc. Gén.' },
+  { id:'c6', x:2560, y:480, app:'claude', label:'Claude C6 — Impayés',       desc:'45000xxx · alerte >20%' },
+  { id:'c7', x:2560, y:560, app:'claude', label:'Claude C7 — Dettes',        desc:'40xxx · justificatifs GL' },
+
+  { id:'merge_a', x:2840, y:320, app:'merge',  label:'Merge anomalies',    desc:'7 sorties → liste unique' },
+  { id:'code_co', x:3080, y:320, app:'code',   label:'Code — Consolidation', desc:'🔴 6 · 🟠 9 · 🟡 4 · impact €' },
+  { id:'cs',      x:3320, y:320, app:'claude', label:'Claude — Synthèse',  desc:'rapport 10 sections (MD)' },
+
+  /* ── 5 · ARCHIVAGE & DIFFUSION ──────────────── */
+  { id:'sp_up',   x:3560, y:320, app:'sp',     label:'SharePoint Upload',  desc:'rapport.md → /Rapports_Audit' },
+  { id:'sp_url',  x:3800, y:320, app:'sp',     label:'SharePoint Share',   desc:'récupérer URL de partage' },
+
+  { id:'gm_exp',  x:4080, y:200, app:'gmail',    label:'Gmail → Expert',     desc:'synthèse + lien SharePoint', noOut:true },
+  { id:'gm_usr',  x:4080, y:320, app:'gmail',    label:'Gmail → Utilisateur',desc:'confirmation d\'exécution',  noOut:true },
+  { id:'at_log',  x:4080, y:440, app:'airtable', label:'Airtable Log',       desc:'run_id · status · timing',   noOut:true },
+
+  /* ── 6 · ERREURS ─────────────────────────────── */
+  { id:'err',     x:40,   y:760, app:'error',    label:'Error Trigger',     desc:'capture toute erreur', noIn:true },
+  { id:'sw_err',  x:300,  y:760, app:'switch',   label:'Switch — étape',    desc:'collecte · analyse · diffusion' },
+  { id:'fb_sp',   x:560,  y:700, app:'sp',       label:'Fallback Drive',    desc:'SharePoint KO → Google Drive' },
+  { id:'wait',    x:560,  y:780, app:'wait',     label:'Wait + Retry',      desc:'30 s · 3 essais (VILOGI/Claude)' },
+  { id:'rt_cl',   x:560,  y:860, app:'claude',   label:'Retry Claude',      desc:'1 nouvelle tentative' },
+  { id:'merge_e', x:830,  y:760, app:'merge',    label:'Merge résultats',   desc:'partial · recovered · failed' },
+  { id:'gm_alt',  x:1080, y:700, app:'gmail',    label:'Gmail — Alerte',    desc:'utilisateur + trace' },
+  { id:'at_err',  x:1080, y:780, app:'airtable', label:'Airtable Log Err',  desc:'run_id · step · stack' },
+  { id:'set_st',  x:1080, y:860, app:'set',      label:'Set statut',        desc:'ok · partiel · erreur', noOut:true },
+];
+
+/* ──────────────────────────────────────────────────────
+   EDGES — connexions entre nodes
+   ────────────────────────────────────────────────────── */
+const EDGES = [
+  /* Triggers → Switch */
+  ['t_month','sw_type'], ['t_year','sw_type'], ['t_hook','sw_type'],
+  ['sw_type','set_var'],
+
+  /* Init → 2 branches collecte */
+  ['set_var','sp_list'], ['set_var','http_au'],
+
+  /* Branche SharePoint */
+  ['sp_list','loop'], ['loop','sp_dl'], ['sp_dl','code_ex'], ['code_ex','merge_s'],
+
+  /* Branche VILOGI */
+  ['http_au','http_gl'], ['http_gl','http_ba'], ['http_ba','http_de'], ['http_de','merge_s'],
+
+  /* Vérif → Analyse */
+  ['merge_s','code_vf'], ['code_vf','set_pr'],
+
+  /* Set prompts → 7 Claude */
+  ['set_pr','c1'], ['set_pr','c2'], ['set_pr','c3'], ['set_pr','c4'],
+  ['set_pr','c5'], ['set_pr','c6'], ['set_pr','c7'],
+
+  /* 7 Claude → Merge anomalies */
+  ['c1','merge_a'], ['c2','merge_a'], ['c3','merge_a'], ['c4','merge_a'],
+  ['c5','merge_a'], ['c6','merge_a'], ['c7','merge_a'],
+
+  ['merge_a','code_co'], ['code_co','cs'],
+
+  /* Synthèse → Archivage */
+  ['cs','sp_up'], ['sp_up','sp_url'],
+
+  /* Archivage → 3 sorties */
+  ['sp_url','gm_exp'], ['sp_url','gm_usr'], ['sp_url','at_log'],
+
+  /* Erreurs — branche */
+  ['err','sw_err'],
+  ['sw_err','fb_sp'], ['sw_err','wait'], ['sw_err','rt_cl'],
+  ['fb_sp','merge_e'], ['wait','merge_e'], ['rt_cl','merge_e'],
+  ['merge_e','gm_alt'], ['merge_e','at_err'], ['merge_e','set_st'],
+
+  /* Liens dashed : nodes critiques → Error trigger */
+  ['code_ex','err', {dashed:true}],
+  ['http_de','err', {dashed:true}],
+  ['cs','err',      {dashed:true}],
+  ['gm_exp','err',  {dashed:true}],
+];
+
+/* ──────────────────────────────────────────────────────
+   STICKIES
+   ────────────────────────────────────────────────────── */
+const STICKIES = [
+  { x:1780, y:50, html:'<strong>Règle de priorité</strong><br>Si un document existe sur SharePoint <em>ET</em> VILOGI, SharePoint gagne.' },
+  { x:3320, y:560, cyan:true, html:'<strong>Référence 2025</strong><br>19 anomalies pré-identifiées<br>🔴 6 · 🟠 9 · 🟡 4 · ~50 000 €' },
+  { x:4080, y:580, html:'<strong>Sortie finale</strong><br>3 destinations parallèles : expert-comptable, utilisateur, log Airtable.' },
+];
+
+/* Stockage global pour le moteur de démo */
+const EDGE_PATHS = {};   // {`${from}-${to}`: <path>}
+let DEMO_SVG = null;     // référence au <svg> pour ajouter les dots
+
+/* ──────────────────────────────────────────────────────
+   RENDER
+   ────────────────────────────────────────────────────── */
+function render(canvasId) {
+  const root = document.getElementById(canvasId);
+  if (!root) return;
+
+  /* zones */
+  ZONES.forEach(z => {
+    const el = document.createElement('div');
+    el.className = 'zone';
+    el.style.cssText = `
+      left:${z.x}px; top:${z.y}px;
+      width:${z.w}px; height:${z.h}px;
+      background:${z.bg}; border-color:${z.border};
+    `;
+    const lab = document.createElement('div');
+    lab.className = 'zone-label';
+    lab.innerHTML = `<span class="zone-num" style="background:${z.numBg}">${z.num}</span>${z.label}`;
+    el.appendChild(lab);
+    root.appendChild(el);
+  });
+
+  /* svg edges */
+  const svgns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(svgns, 'svg');
+  svg.setAttribute('class','edges');
+  svg.setAttribute('width', root.style.width);
+  svg.setAttribute('height', root.style.height);
+  const defs = document.createElementNS(svgns, 'defs');
+  defs.innerHTML = `
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" class="edge-arrow"/>
+    </marker>
+    <marker id="arr-err" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" class="edge-arrow-err"/>
+    </marker>`;
+  svg.appendChild(defs);
+  DEMO_SVG = svg;
+
+  const nodeById = Object.fromEntries(NODES.map(n=>[n.id, n]));
+  EDGES.forEach(([a,b,opts]) => {
+    const A = nodeById[a], B = nodeById[b];
+    if (!A || !B) return;
+    const isDashed = opts && opts.dashed;
+    const x1 = A.x + NODE_W, y1 = A.y + NODE_H/2;
+    const x2 = B.x,          y2 = B.y + NODE_H/2;
+    const dx = Math.max(40, Math.abs(x2 - x1) * 0.45);
+
+    let d;
+    if (isDashed && y2 > y1 + 200) {
+      // Vertical-ish path for error connections
+      d = `M ${x1} ${y1} C ${x1+60} ${y1}, ${x2-60} ${y2}, ${x2} ${y2}`;
+    } else {
+      d = `M ${x1} ${y1} C ${x1+dx} ${y1}, ${x2-dx} ${y2}, ${x2} ${y2}`;
+    }
+    const p = document.createElementNS(svgns, 'path');
+    p.setAttribute('d', d);
+    p.setAttribute('class', 'edge' + (isDashed ? ' dashed' : ''));
+    p.setAttribute('marker-end', isDashed ? 'url(#arr-err)' : 'url(#arr)');
+    if (!isDashed) EDGE_PATHS[`${a}-${b}`] = p;
+    svg.appendChild(p);
+  });
+  root.appendChild(svg);
+
+  /* nodes */
+  NODES.forEach(n => {
+    const el = document.createElement('div');
+    el.className = 'node' + (n.noIn?' no-in':'') + (n.noOut?' no-out':'');
+    el.setAttribute('data-node-id', n.id);
+    el.style.left = n.x + 'px';
+    el.style.top  = n.y + 'px';
+    el.innerHTML = `
+      <div class="icon icon-${n.app}">${ICONS[n.app] || '•'}</div>
+      <div class="body">
+        <div class="label">${n.label}</div>
+        <div class="desc">${n.desc || ''}</div>
+      </div>`;
+    root.appendChild(el);
+  });
+
+  /* stickies */
+  STICKIES.forEach(s => {
+    const el = document.createElement('div');
+    el.className = 'sticky' + (s.cyan ? ' cyan' : '');
+    el.style.left = s.x + 'px';
+    el.style.top  = s.y + 'px';
+    el.innerHTML = s.html;
+    root.appendChild(el);
+  });
+}
+
+render('cv-main');
+
+/* ──────────────────────────────────────────────────────
+   DEMO ENGINE — pilote le point lumineux + activation
+   ────────────────────────────────────────────────────── */
+const STAGES = [
+  { nodes:['t_month'],                              label:'⏰ Déclenchement automatique — 1er du mois, 06:00' },
+  { nodes:['sw_type'],                              label:'⤭ Routage selon le type d\'audit (mensuel sélectionné)' },
+  { nodes:['set_var'],                              label:'≡ Initialisation — immeuble 027, période mars 2025' },
+  { nodes:['sp_list','http_au'],                    label:'☁️ Lancement collecte en parallèle (SharePoint + auth VILOGI)' },
+  { nodes:['loop','http_gl'],                       label:'📂 Itération sur les documents · récupération du Grand Livre' },
+  { nodes:['sp_dl','http_ba'],                      label:'⬇️ Téléchargement des fichiers · récupération de la Balance' },
+  { nodes:['code_ex','http_de'],                    label:'⚙️ Extraction du texte · récupération Dépenses / Impayés / Banque' },
+  { nodes:['merge_s'],                              label:'◆ Fusion des sources — SharePoint prioritaire sur VILOGI' },
+  { nodes:['code_vf'],                              label:'✅ Vérification de la complétude des documents' },
+  { nodes:['set_pr'],                               label:'🧠 Préparation des 7 prompts envoyés à Claude' },
+  { nodes:['c1','c2','c3','c4','c5','c6','c7'],     label:'🤖 Exécution parallèle des 7 contrôles Claude — équilibre, fonds, factures, règles, banque, impayés, dettes' },
+  { nodes:['merge_a'],                              label:'◆ Consolidation des 7 résultats d\'analyse' },
+  { nodes:['code_co'],                              label:'📊 Classement des anomalies — 🔴 critiques · 🟠 importantes · 🟡 mineures + impact €' },
+  { nodes:['cs'],                                   label:'📝 Génération du rapport pro 10 sections (Markdown)' },
+  { nodes:['sp_up'],                                label:'☁️ Upload du rapport sur SharePoint — /Rapports_Audit/2025/03_Mars' },
+  { nodes:['sp_url'],                               label:'🔗 Récupération de l\'URL de partage SharePoint' },
+  { nodes:['gm_exp','gm_usr','at_log'],             label:'📧 Diffusion — email expert-comptable, confirmation utilisateur, log Airtable' },
+];
+
+const DEMO = {
+  playing: false,
+  speed: 1,
+  stageIdx: -1,
+  rafs: [],
+  timers: [],
+};
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+function getNodeEl(id) {
+  return document.querySelector(`[data-node-id="${id}"]`);
+}
+function setStatus(stepText, labelText, mode, progress) {
+  const info = document.getElementById('demo-info');
+  info.classList.remove('idle', 'done');
+  if (mode) info.classList.add(mode);
+  document.getElementById('demo-step').textContent  = stepText;
+  document.getElementById('demo-label').textContent = labelText;
+  if (typeof progress === 'number') {
+    document.getElementById('demo-fill').style.width = progress + '%';
+  }
+}
+function clearAnimations() {
+  DEMO.rafs.forEach(id => cancelAnimationFrame(id));
+  DEMO.timers.forEach(id => clearTimeout(id));
+  DEMO.rafs.length = 0;
+  DEMO.timers.length = 0;
+  document.querySelectorAll('.travel-dot').forEach(d => d.remove());
+}
+function resetDemo() {
+  DEMO.playing = false;
+  DEMO.stageIdx = -1;
+  clearAnimations();
+  document.querySelectorAll('.node.active, .node.completed').forEach(n => {
+    n.classList.remove('active', 'completed');
+  });
+  document.querySelectorAll('.edge.traversed').forEach(e => e.classList.remove('traversed'));
+  setStatus('PRÊT', 'Cliquez sur ▶ pour lancer une démo guidée du pipeline', 'idle', 0);
+  document.getElementById('btn-play').textContent = '▶ Démarrer la démo';
+}
+
+function animateDot(pathEl, duration, onDone) {
+  const len = pathEl.getTotalLength();
+  const dot = document.createElementNS(SVG_NS, 'circle');
+  dot.setAttribute('r', '5');
+  dot.setAttribute('class', 'travel-dot');
+  DEMO_SVG.appendChild(dot);
+  const start = performance.now();
+  function tick(now) {
+    if (!DEMO.playing) { dot.remove(); return; }
+    const t = Math.min(1, (now - start) / duration);
+    const eased = t < 0.5 ? 2*t*t : -1+(4-2*t)*t; // ease-in-out quad
+    const p = pathEl.getPointAtLength(eased * len);
+    dot.setAttribute('cx', p.x);
+    dot.setAttribute('cy', p.y);
+    if (t < 1) {
+      DEMO.rafs.push(requestAnimationFrame(tick));
+    } else {
+      dot.remove();
+      pathEl.classList.add('traversed');
+      onDone();
+    }
+  }
+  DEMO.rafs.push(requestAnimationFrame(tick));
+}
+
+function playStage(idx) {
+  if (!DEMO.playing) return;
+  if (idx >= STAGES.length) {
+    // Pipeline terminé
+    DEMO.playing = false;
+    setStatus('TERMINÉ', '🎉 Pipeline exécuté avec succès — rapport envoyé à l\'expert-comptable', 'done', 100);
+    document.getElementById('btn-play').textContent = '▶ Rejouer la démo';
+    return;
+  }
+  DEMO.stageIdx = idx;
+  const stage = STAGES[idx];
+
+  // Passer les actifs précédents en "completed"
+  document.querySelectorAll('.node.active').forEach(n => {
+    n.classList.remove('active');
+    n.classList.add('completed');
+  });
+  // Activer les nodes de l'étape courante
+  stage.nodes.forEach(nid => {
+    const el = getNodeEl(nid);
+    if (el) el.classList.add('active');
+  });
+
+  // Scroll the active node into the canvas viewport if needed
+  const firstActive = getNodeEl(stage.nodes[0]);
+  if (firstActive) {
+    const wrap = document.getElementById('cwrap');
+    const left = parseFloat(firstActive.style.left);
+    const target = Math.max(0, left - wrap.clientWidth/2 + 110);
+    wrap.scrollTo({ left: target, behavior: 'smooth' });
+  }
+
+  setStatus(
+    `ÉTAPE ${idx+1} / ${STAGES.length}`,
+    stage.label,
+    null,
+    Math.round(((idx+1) / STAGES.length) * 100)
+  );
+
+  // Après un temps de "lecture", animer les edges vers l'étape suivante
+  const stageDelay = 1100 / DEMO.speed;
+  const t = setTimeout(() => {
+    if (!DEMO.playing) return;
+    if (idx === STAGES.length - 1) {
+      playStage(idx + 1);
+      return;
+    }
+    const next = STAGES[idx+1];
+    const edges = EDGES.filter(([a,b,opts]) =>
+      !(opts && opts.dashed) &&
+      stage.nodes.includes(a) &&
+      next.nodes.includes(b)
+    );
+    if (edges.length === 0) {
+      playStage(idx + 1);
+      return;
+    }
+    let done = 0;
+    const total = edges.length;
+    const dur = 700 / DEMO.speed;
+    edges.forEach(([a,b]) => {
+      const path = EDGE_PATHS[`${a}-${b}`];
+      if (!path) {
+        done++;
+        if (done === total) playStage(idx + 1);
+        return;
+      }
+      animateDot(path, dur, () => {
+        done++;
+        if (done === total && DEMO.playing) playStage(idx + 1);
+      });
+    });
+  }, stageDelay);
+  DEMO.timers.push(t);
+}
+
+function startDemo() {
+  resetDemo();
+  DEMO.playing = true;
+  document.getElementById('btn-play').textContent = '⏸ Pause';
+  playStage(0);
+}
+function pauseDemo() {
+  DEMO.playing = false;
+  clearAnimations();
+  document.getElementById('btn-play').textContent = '▶ Reprendre';
+}
+function resumeDemo() {
+  if (DEMO.stageIdx < 0) { startDemo(); return; }
+  DEMO.playing = true;
+  document.getElementById('btn-play').textContent = '⏸ Pause';
+  playStage(DEMO.stageIdx + 1);
+}
+
+document.getElementById('btn-play').addEventListener('click', () => {
+  if (DEMO.playing) pauseDemo();
+  else if (DEMO.stageIdx >= 0 && DEMO.stageIdx < STAGES.length - 1) resumeDemo();
+  else startDemo();
+});
+document.getElementById('btn-reset').addEventListener('click', resetDemo);
+document.querySelectorAll('.demo-speed button').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.demo-speed button').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    DEMO.speed = parseFloat(b.dataset.speed);
+  });
+});
+
+/* ──────────────────────────────────────────────────────
+   PAN — drag du canvas pour naviguer
+   ────────────────────────────────────────────────────── */
+(function enablePan(){
+  const wrap = document.getElementById('cwrap');
+  let down = false, sx = 0, sy = 0, sl = 0, st = 0;
+  wrap.addEventListener('mousedown', e => {
+    // ignore clicks on nodes / stickies
+    if (e.target.closest('.node, .sticky, .zone-label')) return;
+    down = true; sx = e.clientX; sy = e.clientY;
+    sl = wrap.scrollLeft; st = wrap.scrollTop;
+    wrap.classList.add('grabbing');
+  });
+  window.addEventListener('mousemove', e => {
+    if (!down) return;
+    wrap.scrollLeft = sl - (e.clientX - sx);
+    wrap.scrollTop  = st - (e.clientY - sy);
+  });
+  window.addEventListener('mouseup', () => {
+    down = false;
+    wrap.classList.remove('grabbing');
+  });
+  // shift+wheel = horizontal scroll already native; add wheel→horizontal when no shift on x-overflow
+  wrap.addEventListener('wheel', e => {
+    if (e.shiftKey) {
+      // native horizontal already
+    } else if (Math.abs(e.deltaX) < 1 && Math.abs(e.deltaY) > 1) {
+      // keep vertical scroll
+    }
+  }, { passive: true });
+})();
+</script>
+</body>
+</html>
