@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Agent Audit Comptable — Cartographie Technique</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f0f4f8;
+      color: #1a202c;
+      padding: 40px 20px;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    .header .badge {
+      display: inline-block;
+      background: #2b6cb0;
+      color: white;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 6px 18px;
+      border-radius: 20px;
+      margin-bottom: 16px;
+    }
+    .header h1 {
+      font-size: 32px;
+      font-weight: 800;
+      color: #1a202c;
+      margin-bottom: 8px;
+    }
+    .header h2 {
+      font-size: 18px;
+      font-weight: 400;
+      color: #4a5568;
+      margin-bottom: 24px;
+    }
+    .header .meta {
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      flex-wrap: wrap;
+    }
+    .header .meta span {
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 8px 20px;
+      font-size: 13px;
+      color: #4a5568;
+      font-weight: 600;
+    }
+    .header .meta span strong { color: #2b6cb0; }
+
+    /* ── SECTION TITLE ── */
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #718096;
+      margin: 48px 0 20px;
+      text-align: center;
+    }
+
+    /* ── PIPELINE ── */
+    .pipeline {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 0;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+
+    .pipeline-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 150px;
+      max-width: 170px;
+    }
+
+    .step-box {
+      width: 140px;
+      background: white;
+      border-radius: 12px;
+      padding: 18px 12px;
+      text-align: center;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      border-top: 4px solid #2b6cb0;
+      position: relative;
+    }
+    .step-box.collect  { border-color: #3182ce; }
+    .step-box.analyze  { border-color: #805ad5; }
+    .step-box.synthesis{ border-color: #d69e2e; }
+    .step-box.shareout { border-color: #38a169; }
+    .step-box.email    { border-color: #e53e3e; }
+
+    .step-number {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #a0aec0;
+      margin-bottom: 8px;
+    }
+    .step-icon { font-size: 28px; margin-bottom: 8px; }
+    .step-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #2d3748;
+      margin-bottom: 6px;
+      line-height: 1.3;
+    }
+    .step-sub {
+      font-size: 11px;
+      color: #718096;
+      line-height: 1.4;
+    }
+
+    .arrow {
+      display: flex;
+      align-items: center;
+      padding: 0 4px;
+      margin-top: 40px;
+      color: #a0aec0;
+      font-size: 22px;
+    }
+
+    /* ── SOURCES ── */
+    .sources-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      max-width: 860px;
+      margin: 0 auto 16px;
+    }
+    .source-card {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    }
+    .source-card .source-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .source-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .source-icon.sp  { background: #ebf4ff; }
+    .source-icon.api { background: #faf5ff; }
+
+    .source-card h3 { font-size: 15px; font-weight: 700; color: #2d3748; }
+    .source-card p  { font-size: 12px; color: #718096; margin-top: 2px; }
+
+    .doc-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .doc-list li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #4a5568;
+    }
+    .doc-list li::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #3182ce;
+      flex-shrink: 0;
+    }
+    .doc-list.api li::before { background: #805ad5; }
+    .doc-list li .tag {
+      margin-left: auto;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+    .tag.annuel  { background: #ebf8ff; color: #2b6cb0; }
+    .tag.mensuel { background: #f0fff4; color: #276749; }
+    .tag.both    { background: #fefcbf; color: #744210; }
+
+    .priority-note {
+      margin-top: 20px;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 12px;
+      color: #78350f;
+      text-align: center;
+      max-width: 860px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* ── AUDIT GRID ── */
+    .audit-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    .control-card {
+      background: white;
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      border-left: 3px solid #805ad5;
+    }
+    .control-card .ctrl-num {
+      font-size: 10px;
+      font-weight: 700;
+      color: #805ad5;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+    .control-card .ctrl-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #2d3748;
+      margin-bottom: 6px;
+    }
+    .control-card .ctrl-desc {
+      font-size: 11px;
+      color: #718096;
+      line-height: 1.5;
+    }
+
+    .rules-box {
+      max-width: 1000px;
+      margin: 20px auto 0;
+      background: white;
+      border-radius: 10px;
+      padding: 20px 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .rules-box h4 {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #4a5568;
+      margin-bottom: 14px;
+    }
+    .rules-flex {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .rule-chip {
+      background: #faf5ff;
+      border: 1px solid #e9d8fd;
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #553c9a;
+    }
+
+    /* ── ANOMALIES ── */
+    .anomaly-row {
+      display: flex;
+      gap: 16px;
+      max-width: 860px;
+      margin: 0 auto;
+      justify-content: center;
+    }
+    .anomaly-card {
+      flex: 1;
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .anomaly-card .dot { font-size: 24px; margin-bottom: 8px; }
+    .anomaly-card .count { font-size: 32px; font-weight: 800; margin-bottom: 4px; }
+    .anomaly-card.red   .count { color: #e53e3e; }
+    .anomaly-card.orange .count { color: #dd6b20; }
+    .anomaly-card.yellow .count { color: #d69e2e; }
+    .anomaly-card .label { font-size: 12px; font-weight: 600; color: #4a5568; }
+    .anomaly-card .impact { font-size: 11px; color: #a0aec0; margin-top: 4px; }
+
+    /* ── OUTPUTS ── */
+    .outputs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    .output-card {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    }
+    .output-card .out-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .out-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+    .out-icon.sp    { background: #f0fff4; }
+    .out-icon.email { background: #fff5f5; }
+    .output-card h3 { font-size: 15px; font-weight: 700; color: #2d3748; }
+    .output-card p  { font-size: 12px; color: #718096; margin-top: 2px; }
+
+    .folder-tree {
+      font-size: 12px;
+      color: #4a5568;
+      font-family: 'Consolas', monospace;
+      background: #f7fafc;
+      border-radius: 8px;
+      padding: 14px;
+      line-height: 2;
+    }
+    .folder-tree .folder { color: #2b6cb0; font-weight: 600; }
+    .folder-tree .file   { color: #38a169; }
+    .folder-tree .new    { color: #d69e2e; font-style: italic; }
+
+    .email-preview {
+      font-size: 12px;
+      color: #4a5568;
+      background: #f7fafc;
+      border-radius: 8px;
+      padding: 14px;
+      line-height: 1.8;
+    }
+    .email-preview .field { display: flex; gap: 8px; margin-bottom: 4px; }
+    .email-preview .field strong { color: #2d3748; min-width: 60px; }
+    .email-preview .tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .email-preview .etag {
+      background: #ebf8ff;
+      color: #2b6cb0;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 10px;
+    }
+
+    /* ── N8N ARCHITECTURE ── */
+    .n8n-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    .n8n-workflow {
+      background: white;
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    }
+    .n8n-workflow .wf-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .wf-num {
+      width: 32px;
+      height: 32px;
+      background: #ff6d5a;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 800;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .n8n-workflow h3 { font-size: 14px; font-weight: 700; color: #2d3748; }
+    .n8n-workflow p  { font-size: 11px; color: #718096; margin-top: 2px; }
+
+    .node-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .node-list li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #4a5568;
+    }
+    .node-chip {
+      background: #fff5f0;
+      border: 1px solid #fed7c3;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #c05621;
+      white-space: nowrap;
+    }
+    .node-chip.ai   { background: #f5f3ff; border-color: #ddd6fe; color: #6d28d9; }
+    .node-chip.ms   { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+    .node-chip.mail { background: #fef2f2; border-color: #fecaca; color: #dc2626; }
+    .node-chip.db   { background: #f0fdf4; border-color: #bbf7d0; color: #15803d; }
+
+    /* ── FREQUENCIES ── */
+    .freq-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    .freq-card {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    }
+    .freq-card .freq-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .freq-icon {
+      width: 44px; height: 44px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+    }
+    .freq-icon.m { background: #ebf8ff; }
+    .freq-icon.a { background: #faf5ff; }
+    .freq-card h3 { font-size: 15px; font-weight: 700; }
+    .freq-card p  { font-size: 12px; color: #718096; }
+    .freq-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .freq-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 12px;
+      color: #4a5568;
+    }
+    .freq-step .fs-num {
+      width: 20px; height: 20px;
+      background: #e2e8f0;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* ── CREDENTIALS ── */
+    .creds-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    .cred-card {
+      background: white;
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .cred-card .cred-icon { font-size: 22px; margin-bottom: 8px; }
+    .cred-card h4 { font-size: 13px; font-weight: 700; color: #2d3748; margin-bottom: 4px; }
+    .cred-card p  { font-size: 11px; color: #718096; line-height: 1.5; }
+    .cred-card .cred-status {
+      margin-top: 10px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 10px;
+      display: inline-block;
+    }
+    .status-todo    { background: #fff5f5; color: #c53030; }
+    .status-ready   { background: #f0fff4; color: #276749; }
+    .status-partial { background: #fffbeb; color: #92400e; }
+
+    /* ── FOOTER ── */
+    .footer {
+      text-align: center;
+      margin-top: 60px;
+      padding-top: 24px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 12px;
+      color: #a0aec0;
+    }
+    .footer strong { color: #4a5568; }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="badge">Architecture Technique</div>
+    <h1>Agent Audit Comptable</h1>
+    <h2>SDC LE VERT GALANT VILLEPINTE — Immeuble N°027</h2>
+    <div class="meta">
+      <span>🏢 <strong>Syndic :</strong> FB GESTION 77</span>
+      <span>⚙️ <strong>Plateforme :</strong> N8N (self-hosted)</span>
+      <span>🤖 <strong>IA :</strong> Claude (Anthropic)</span>
+      <span>📅 <strong>Version :</strong> 3.0 — Mai 2026</span>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════ -->
+  <!-- PIPELINE GLOBAL                    -->
+  <!-- ══════════════════════════════════ -->
+  <div class="section-title">Pipeline global — Vue d'ensemble</div>
+
+  <div class="pipeline">
+
+    <div class="pipeline-step">
+      <div class="step-box collect">
+        <div class="step-number">Étape 1</div>
+        <div class="step-icon">📥</div>
+        <div class="step-title">Collecte des données</div>
+        <div class="step-sub">SharePoint + API VILOGI</div>
+      </div>
+    </div>
+
+    <div class="arrow">→</div>
+
+    <div class="pipeline-step">
+      <div class="step-box analyze">
+        <div class="step-number">Étape 2</div>
+        <div class="step-icon">🔍</div>
+        <div class="step-title">Analyse & Audit</div>
+        <div class="step-sub">7 contrôles par Claude AI</div>
+      </div>
+    </div>
+
+    <div class="arrow">→</div>
+
+    <div class="pipeline-step">
+      <div class="step-box synthesis">
+        <div class="step-number">Étape 3</div>
+        <div class="step-icon">📝</div>
+        <div class="step-title">Synthèse</div>
+        <div class="step-sub">Rapport professionnel 10 sections</div>
+      </div>
+    </div>
+
+    <div class="arrow">→</div>
+
+    <div class="pipeline-step">
+      <div class="step-box shareout">
+        <div class="step-number">Étape 4</div>
+        <div class="step-icon">☁️</div>
+        <div class="step-title">Dépôt SharePoint</div>
+        <div class="step-sub">Archivage automatique du rapport</div>
+      </div>
+    </div>
+
+    <div class="arrow">→</div>
+
+    <div class="pipeline-step">
+      <div class="step-box email">
+        <div class="step-number">Étape 5</div>
+        <div class="step-icon">📧</div>
+        <div class="step-title">Envoi Email</div>
+        <div class="step-sub">Synthèse → Expert-comptable</div>
+      </div>
+    </div>
+
+  </div>
+
+
+  <!-- ══════════════════════════════════ -->
+  <!-- ÉTAPE 1 — SOURCES                  -->
+  <!-- ══════════════════════════════════ -->
+  <div class="section-title">Étape 1 — Sources de données</div>
+
+  <div class="sources-grid">
+
+    <div class="source-card">
+      <div class="source-header">
+        <div class="source-icon sp">📂</div>
+        <div>
+          <h3>SharePoint — Documents déposés</h3>
+          <p>Source principale · Priorité sur VILOGI en cas de doublon</p>
+        </div>
+      </div>
+      <ul class="doc-list">
+        <li>Grand Livre annuel (extrait VILOGI) <span class="tag annuel">Annuel</span></li>
+        <li>Grand Livre comptable <span class="tag annuel">Annuel</span></li>
+        <li>Balance générale avant régularisation <span class="tag both">A+M</span></li>
+        <li>Balance de clôture N-1 (référence) <span class="tag annuel">Annuel</span></li>
+        <li>RGDD annuel (dépenses par clé) <span class="tag annuel">Annuel</span></li>
+        <li>RGDD mensuel (dépenses du mois) <span class="tag mensuel">Mensuel</span></li>
+        <li>Relevés bancaires Société Générale <span class="tag both">A+M</span></li>
+        <li>Budget prévisionnel (voté en AG) <span class="tag annuel">Annuel</span></li>
+        <li>PV d'Assemblée Générale <span class="tag annuel">Annuel</span></li>
+        <li>Tout autre document comptable utile <span class="tag both">A+M</span></li>
+      </ul>
+    </div>
+
+    <div class="source-card">
+      <div class="source-header">
+        <div class="source-icon api">🔌</div>
+        <div>
+          <h3>VILOGI API — Extraction directe</h3>
+          <p>Source complémentaire · Utilisée si SharePoint incomplet</p>
+        </div>
+      </div>
+      <ul class="doc-list api">
+        <li>Grand Livre (GET /immeuble/027/grand-livre) <span class="tag both">A+M</span></li>
+        <li>Balance générale (GET /immeuble/027/balance) <span class="tag both">A+M</span></li>
+        <li>Relevé de dépenses (GET /immeuble/027/depenses) <span class="tag both">A+M</span></li>
+        <li>Liste des impayés (GET /immeuble/027/impayes) <span class="tag both">A+M</span></li>
+        <li>Solde bancaire (GET /immeuble/027/banque/solde) <span class="tag both">A+M</span></li>
+        <li>Fonds de travaux (GET /immeuble/027/fonds-travaux) <span class="tag annuel">Annuel</span></li>
+        <li>Appels de fonds (GET /immeuble/027/appels) <span class="tag mensuel">Mensuel</span></li>
+      </ul>
+    </div>
+
+  </div>
+
+  <div class="priority-note">
+    ⚡ <strong>Règle de priorité :</strong> Si un même document est disponible sur SharePoint ET via VILOGI API,
+    <strong>SharePoint est prioritaire</strong> (document validé par le gestionnaire). VILOGI sert de vérification croisée.
+  </div>
+
+
+  <!-- ══════════════════════════════════ -->
+  <!-- ÉTAPE 2 — AUDIT                    -->
+  <!-- ══════════════════════════════════ -->
+  <div class="section-title">Étape 2 — Audit structuré (7 contrôles)</div>
+
+  <div class="audit-grid">
+    <div class="control-card">
+      <div class="ctrl-num">Contrôle 1</div>
+      <div class="ctrl-title">⚖️ Équilibre général</div>
+      <div class="ctrl-desc">Vérification que Débit = Crédit · Tous les comptes de charges sont débiteurs · Tous les produits créditeurs</div>
+    </div>
+    <div class="control-card">
+      <div class="ctrl-num">Contrôle 2</div>
+      <div class="ctrl-title">🏗️ Fonds de travaux</div>
+      <div class="ctrl-desc">Cohérence solde vs calcul (report + appels − dépenses) · Vérification seuil légal 5% (art. 14-2 ALUR)</div>
+    </div>
+    <div class="control-card">
+      <div class="ctrl-num">Contrôle 3</div>
+      <div class="ctrl-title">📋 Factures fournisseurs</div>
+      <div class="ctrl-desc">Présence de toutes les factures attendues · TNM, VEOLIA, EDF, EURO ASCENSEUR, FB GESTION, BRIATTE, AXA…</div>
+    </div>
+    <div class="control-card">
+      <div class="ctrl-num">Contrôle 4</div>
+      <div class="ctrl-title">🚨 Règles de détection</div>
+      <div class="ctrl-desc">Application de 11 règles automatiques · Montants négatifs, TVA incohérente, doublons, charges N+1 en N…</div>
+    </div>
+    <div class="control-card">
+      <div class="ctrl-num">Contrôle 5</div>
+      <div class="ctrl-title">🏦 Rapprochement bancaire</div>
+      <div class="ctrl-desc">Solde GL (51200000) vs solde relevé Société Générale · Identification des éléments en transit</div>
+    </div>
+    <div class="control-card">
+      <div class="ctrl-num">Contrôle 6</div>
+      <div class="ctrl-title">👥 Impayés copropriétaires</div>
+      <div class="ctrl-desc">Liste des débiteurs (45000xxx) · Évolution vs mois précédent · Alerte si progression > 20%</div>
+    </div>
+    <div class="control-card">
+      <div class="ctrl-num">Contrôle 7</div>
+      <div class="ctrl-title">🧾 Dettes fournisseurs</div>
+      <div class="ctrl-desc">Comptes 40xxx créditeurs non soldés · Vérification que chaque dette a une facture justificative dans le GL</div>
+    </div>
+    <div class="control-card" style="border-color:#e2e8f0; background:#fafafa;">
+      <div class="ctrl-num" style="color:#a0aec0;">Résultat</div>
+      <div class="ctrl-title" style="color:#4a5568;">📊 Consolidation</div>
+      <div class="ctrl-desc">Toutes les anomalies classées 🔴 Critiques · 🟠 Importantes · 🟡 Mineures avec impact financier calculé</div>
+    </div>
+  </div>
+
+  <div class="rules-box">
+    <h4>11 règles de détection automatique (Contrôle 4)</h4>
+    <div class="rules-flex">
+      <span class="rule-chip">R1 — Montant négatif en charge</span>
+      <span class="rule-chip">R2 — Copropriétaire en compte fournisseur</span>
+      <span class="rule-chip">R3 — TVA incohérente</span>
+      <span class="rule-chip">R4 — Doublon de facture</span>
+      <span class="rule-chip">R5 — Libellé fournisseur incohérent</span>
+      <span class="rule-chip">R6 — Fournisseur en balance sans facture GL</span>
+      <span class="rule-chip">R7 — Contrat N/N+1 sans prorata</span>
+      <span class="rule-chip">R8 — Compte charges créditeur</span>
+      <span class="rule-chip">R9 — Paiement bancaire sans facture</span>
+      <span class="rule-chip">R10 — Charge 2026 comptabilisée en 2025</span>
+      <span class="rule-chip">R11 — Comptes d'attente non soldés</span>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════ -->
+  <!-- ANOMALIES RÉFÉRENCE 2025           -->
+  <!-- ══════════════════════════════════ -->
+  <div class="section-title">Anomalies identifiées — Exercice 2025 (données embarquées)</div>
+
+  <div class="anomaly-row">
+    <div class="anomaly-card red">
+      <div class="dot">🔴</div>
+      <div class="count">6</div>
+      <div class="label">Anomalies Critiques</div>
+      <div class="impact">Impact estimé : ~34 000€</div>
+    </div>
+    <div class="anomaly-card orange">
+      <div class="dot">🟠</div>
+      <div class="count">9</div>
+      <div class="label">Anomalies Importantes</div>
+      <div class="impact">Impact estimé : ~15 000€</div>
+    </div>
+    <div class="anomaly-card yellow">
+      <div class="dot">🟡</div>
+      <div class="count">4</div>
+      <div class="label">Anomalies Mineures</div>
+      <div class="impact">Impact estimé : ~1 400€</div>
+    </div>
+    <div class="anomaly-card" style="border: 1px solid #e2e8f0;">
+      <div class="dot">📌</div>
+      <div class="count" style="color:#2d3748;">19</div>
+      <div class="label">Total pré-identifiées</div>
+      <div class="impact">Grand Livre 2025 — 4 032 écritures</div>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════ -->
+  <!-- ÉTAPES 4 & 5 — SORTIES             -->
+  <!-- ══════════════════════════════════ -->
+  <div class="section-title">Étapes 4 & 5 — Archivage et diffusion</div>
+
+  <div class="outputs-grid">
+
+    <div class="output-card">
+      <div class="out-header">
+        <div class="out-icon sp">☁️</div>
+        <div>
+          <h3>SharePoint — Archivage du rapport</h3>
+          <p>Structure créée automatiquement par l'agent</p>
+        </div>
+      </div>
+      <div class="folder-tree">
+        <div>📁 <span class="folder">Copropriétés/</span></div>
+        <div>&nbsp;&nbsp;📁 <span class="folder">027_LE_VERT_GALANT/</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;📁 <span class="folder">Documents_Comptables/</span> ← source</div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;📁 <span class="folder">2025/</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;📄 Grand_Livre_2025.docx</div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;📄 Balance_2025.docx</div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;📄 RGDD_2025_*.docx</div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;📁 <span class="folder">Rapports_Audit/</span> ← sortie</div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;📁 <span class="folder">2025/</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;📁 <span class="folder">03_Mars/</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;📄 <span class="new">audit_mensuel_2025-03.md ✨</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;📁 <span class="folder">Annuel/</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;📄 <span class="new">audit_annuel_2025.md ✨</span></div>
+      </div>
+    </div>
+
+    <div class="output-card">
+      <div class="out-header">
+        <div class="out-icon email">📧</div>
+        <div>
+          <h3>Email — Expert-comptable</h3>
+          <p>Envoi automatique après chaque audit (mensuel + annuel)</p>
+        </div>
+      </div>
+      <div class="email-preview">
+        <div class="field"><strong>De :</strong> rogertobiasfouda@gmail.com</div>
+        <div class="field"><strong>À :</strong> [expert-comptable@cabinet.fr]</div>
+        <div class="field"><strong>Objet :</strong> [AUDIT MENSUEL] SDC LE VERT GALANT 027 — Mars 2025 — 6 anomalies critiques</div>
+        <div class="field" style="margin-top:10px;"><strong>Corps :</strong> Rapport complet 10 sections + lien SharePoint</div>
+        <div class="tags">
+          <span class="etag">Résumé exécutif</span>
+          <span class="etag">Anomalies 🔴🟠🟡</span>
+          <span class="etag">Impayés</span>
+          <span class="etag">Dettes fournisseurs</span>
+          <span class="etag">Fonds de travaux</span>
+          <span class="etag">Plan d'actions</span>
+          <span class="etag">🔗 Lien SharePoint</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+
+  <!-- ══════════════════════════════════ -->
+  <!-- FRÉQUENCES                         -->
+  <!-- ══════════════════════════════════ -->
+  <div class="section-title">Fréquences d'analyse</div>
+
+  <div class="freq-grid">
+
+    <div class="freq-card">
+      <div class="freq-header">
+        <div class="freq-icon m">📅</div>
+        <div>
+          <h3>Analyse Mensuelle</h3>
+          <p>Déclenchement automatique le <strong>1er de chaque mois</strong></p>
+        </div>
+      </div>
+      <div class="freq-steps">
+        <div class="freq-step"><div class="fs-num">1</div> Récupération des documents du mois écoulé</div>
+        <div class="freq-step"><div class="fs-num">2</div> Audit complet (7 contrôles) sur la période du mois</div>
+        <div class="freq-step"><div class="fs-num">3</div> Rapport mensuel généré et archivé sur SharePoint</div>
+        <div class="freq-step"><div class="fs-num">4</div> Email envoyé à l'expert-comptable</div>
+        <div class="freq-step"><div class="fs-num">5</div> Notification de confirmation à l'utilisateur</div>
+      </div>
+    </div>
+
+    <div class="freq-card">
+      <div class="freq-header">
+        <div class="freq-icon a">📆</div>
+        <div>
+          <h3>Analyse Annuelle</h3>
+          <p>Déclenchement automatique le <strong>5 janvier</strong> de chaque année</p>
+        </div>
+      </div>
+      <div class="freq-steps">
+        <div class="freq-step"><div class="fs-num">1</div> Récupération de tous les documents de l'exercice N-1</div>
+        <div class="freq-step"><div class="fs-num">2</div> Audit complet sur les 12 mois + comparaison N vs N-1</div>
+        <div class="freq-step"><div class="fs-num">3</div> Rapport annuel de synthèse (exercice complet)</div>
+        <div class="freq-step"><div class="fs-num">4</div> Archivage SharePoint dossier Annuel/</div>
+        <div class="freq-step"><div class="fs-num">5</div> Email synthèse annuelle → expert-comptable</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="priority-note" style="margin-top:16px;">
+    🖐️ <strong>Déclenchement manuel possible à tout moment :</strong>
+    "audit mensuel mars 2025" · "audit annuel 2025" · "audit rapide" (sans envoi)
+  </div>
+
+
+  <!-- ══════════════════════════════════ -->
+  <!-- ARCHITECTURE N8N                   -->
+  <!-- ══════════════════════════════════ -->
+  <div class="section-title">Architecture N8N — 4 Workflows</div>
+
+  <div class="n8n-grid">
+
+    <div class="n8n-workflow">
+      <div class="wf-header">
+        <div class="wf-num">W1</div>
+        <div>
+          <h3>Orchestrateur Principal</h3>
+          <p>Coordonne l'ensemble du pipeline</p>
+        </div>
+      </div>
+      <ul class="node-list">
+        <li><span class="node-chip">Schedule Trigger</span> Cron mensuel + annuel</li>
+        <li><span class="node-chip">Webhook</span> Déclenchement manuel</li>
+        <li><span class="node-chip">IF / Switch</span> Type d'analyse (mensuel/annuel)</li>
+        <li><span class="node-chip">Set</span> Initialisation des variables</li>
+        <li><span class="node-chip">Execute Workflow</span> Appel W2 Collecte</li>
+        <li><span class="node-chip">Execute Workflow</span> Appel W3 Analyse</li>
+        <li><span class="node-chip ms">SharePoint</span> Upload rapport</li>
+        <li><span class="node-chip ms">SharePoint</span> Récupérer URL de partage</li>
+        <li><span class="node-chip mail">Gmail</span> Envoi expert-comptable</li>
+        <li><span class="node-chip mail">Gmail</span> Confirmation utilisateur</li>
+        <li><span class="node-chip db">Airtable / Sheets</span> Log d'exécution</li>
+      </ul>
+    </div>
+
+    <div class="n8n-workflow">
+      <div class="wf-header">
+        <div class="wf-num">W2</div>
+        <div>
+          <h3>Collecte des Données</h3>
+          <p>SharePoint + VILOGI API en parallèle</p>
+        </div>
+      </div>
+      <ul class="node-list">
+        <li><span class="node-chip ms">SharePoint</span> Lister les fichiers du dossier source</li>
+        <li><span class="node-chip">Loop</span> Itérer sur chaque document</li>
+        <li><span class="node-chip ms">SharePoint</span> Télécharger chaque fichier</li>
+        <li><span class="node-chip">Code JS</span> Identifier le type + extraire le texte</li>
+        <li><span class="node-chip">HTTP Request</span> Auth VILOGI (Bearer token)</li>
+        <li><span class="node-chip">HTTP Request</span> GET Grand Livre VILOGI</li>
+        <li><span class="node-chip">HTTP Request</span> GET Balance VILOGI</li>
+        <li><span class="node-chip">HTTP Request</span> GET Dépenses / Impayés / Banque</li>
+        <li><span class="node-chip">Merge</span> Fusion sources (priorité SharePoint)</li>
+        <li><span class="node-chip">Code JS</span> Vérifier complétude + signaler manquants</li>
+      </ul>
+    </div>
+
+    <div class="n8n-workflow">
+      <div class="wf-header">
+        <div class="wf-num">W3</div>
+        <div>
+          <h3>Analyse & Synthèse</h3>
+          <p>8 appels Claude AI successifs</p>
+        </div>
+      </div>
+      <ul class="node-list">
+        <li><span class="node-chip ai">Claude AI</span> C1 — Équilibre général</li>
+        <li><span class="node-chip ai">Claude AI</span> C2 — Fonds de travaux</li>
+        <li><span class="node-chip ai">Claude AI</span> C3 — Complétude factures</li>
+        <li><span class="node-chip ai">Claude AI</span> C4 — 11 règles de détection</li>
+        <li><span class="node-chip ai">Claude AI</span> C5 — Rapprochement bancaire</li>
+        <li><span class="node-chip ai">Claude AI</span> C6 — Impayés copropriétaires</li>
+        <li><span class="node-chip ai">Claude AI</span> C7 — Dettes fournisseurs</li>
+        <li><span class="node-chip">Code JS</span> Consolidation + classement anomalies</li>
+        <li><span class="node-chip ai">Claude AI</span> Génération synthèse finale (10 sections)</li>
+        <li><span class="node-chip">Set</span> Output : Markdown + HTML + résumé</li>
+      </ul>
+    </div>
+
+    <div class="n8n-workflow">
+      <div class="wf-header">
+        <div class="wf-num">W4</div>
+        <div>
+          <h3>Gestion des Erreurs</h3>
+          <p>Pipeline non-bloquant — toujours continuer</p>
+        </div>
+      </div>
+      <ul class="node-list">
+        <li><span class="node-chip">Error Trigger</span> Capture toute erreur des W1-W3</li>
+        <li><span class="node-chip">Switch</span> Identifier l'étape en erreur</li>
+        <li><span class="node-chip ms">SharePoint</span> Fallback → Google Drive si échec</li>
+        <li><span class="node-chip">HTTP Request</span> Retry VILOGI (30s après échec)</li>
+        <li><span class="node-chip ai">Claude AI</span> Retry analyse (1 tentative)</li>
+        <li><span class="node-chip mail">Gmail</span> Alerte erreur → utilisateur</li>
+        <li><span class="node-chip db">Airtable / Sheets</span> Log des erreurs</li>
+        <li><span class="node-chip">Set</span> Statut pipeline (ok / partiel / erreur)</li>
+      </ul>
+    </div>
+
+  </div>
+
+
+  <!-- ══════════════════════════════════ -->
+  <!-- CREDENTIALS                        -->
+  <!-- ══════════════════════════════════ -->
+  <div class="section-title">Credentials & Accès nécessaires</div>
+
+  <div class="creds-grid">
+
+    <div class="cred-card">
+      <div class="cred-icon">🔌</div>
+      <h4>VILOGI API</h4>
+      <p>Token Bearer pour accès aux données comptables de l'immeuble 027 · À demander à FB GESTION 77</p>
+      <span class="cred-status status-todo">À obtenir</span>
+    </div>
+
+    <div class="cred-card">
+      <div class="cred-icon">☁️</div>
+      <h4>SharePoint OAuth2</h4>
+      <p>Application Azure Active Directory · Permissions : Sites.ReadWrite.All · Microsoft Graph API</p>
+      <span class="cred-status status-todo">À configurer</span>
+    </div>
+
+    <div class="cred-card">
+      <div class="cred-icon">🤖</div>
+      <h4>Anthropic API (Claude)</h4>
+      <p>Clé API Anthropic pour les 8 appels Claude par run · Modèle : claude-opus ou claude-sonnet</p>
+      <span class="cred-status status-partial">À renseigner</span>
+    </div>
+
+    <div class="cred-card">
+      <div class="cred-icon">📧</div>
+      <h4>Gmail OAuth2</h4>
+      <p>Compte rogertobiasfouda@gmail.com · Autorisation N8N pour envoi des rapports</p>
+      <span class="cred-status status-partial">À configurer</span>
+    </div>
+
+    <div class="cred-card">
+      <div class="cred-icon">👤</div>
+      <h4>Email Expert-comptable</h4>
+      <p>Adresse de destination pour l'envoi automatique des synthèses mensuelles et annuelles</p>
+      <span class="cred-status status-todo">À renseigner</span>
+    </div>
+
+    <div class="cred-card">
+      <div class="cred-icon">🏦</div>
+      <h4>Budget prévisionnel 2025</h4>
+      <p>Montant voté en AG · Nécessaire pour calculer le seuil légal des fonds de travaux (5%)</p>
+      <span class="cred-status status-todo">À renseigner</span>
+    </div>
+
+  </div>
+
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <p><strong>Agent Audit Comptable — SDC LE VERT GALANT VILLEPINTE (027)</strong></p>
+    <p style="margin-top:6px;">Plateforme N8N (self-hosted) · IA Claude (Anthropic) · Version 3.0 · Mai 2026</p>
+    <p style="margin-top:6px;">FB GESTION 77 — rogertobiasfouda@gmail.com</p>
+  </div>
+
+</body>
+</html>
